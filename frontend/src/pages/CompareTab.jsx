@@ -7,10 +7,19 @@ export default function CompareTab({ buildId }) {
   const [data, setData] = useState(null) // kıyas cevabı
   const [error, setError] = useState('')
 
-  // 1) Sistemin testleri çekilir: hangi yazılımlarla test yapıldığını bulmak için
+  // 1) Sistemin testleri çekilir: hangi yazılımlarla test yapıldığını bulmak için.
+  // Liste sayfalı geldiği için tüm sayfalar sırayla okunur (yalnızca yazılım ve birim kullanılır).
   useEffect(() => {
-    api
-      .get(`/builds/${buildId}/runs/`)
+    async function loadAll() {
+      const all = []
+      for (let page = 1; ; page += 1) {
+        const data = await api.get(`/builds/${buildId}/runs/?page_size=100&page=${page}`)
+        all.push(...data.results)
+        if (!data.next) break
+      }
+      return all
+    }
+    loadAll()
       .then(setRuns)
       .catch((err) => setError(err.message))
   }, [buildId])

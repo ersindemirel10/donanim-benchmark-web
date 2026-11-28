@@ -52,8 +52,8 @@ export default function Home() {
   // Herkese açık parça listesi: katalogdaki parça sayısı
   useEffect(() => {
     api
-      .get('/components/')
-      .then((list) => setComponentCount(list.length))
+      .get('/components/?page_size=1')
+      .then((data) => setComponentCount(data.count))
       .catch((err) => setError(err.message))
   }, [])
 
@@ -61,8 +61,8 @@ export default function Home() {
   useEffect(() => {
     if (!user) return
     api
-      .get('/builds/')
-      .then((list) => setBuildCount(list.length))
+      .get('/builds/?page_size=1')
+      .then((data) => setBuildCount(data.count))
       .catch((err) => setError(err.message))
   }, [user])
 

@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import Pagination from '../Pagination.jsx'
+import SortableTh from '../SortableTh.jsx'
+import { useListQuery } from '../useListQuery.js'
 import { useScrollIntoView } from '../useScrollIntoView.js'
 import RunForm from './RunForm.jsx'
 
 export default function RunsTab({ buildId }) {
+  // Filtre, sıralama ve sayfa adres çubuğunda tutulur; testler sunucudan sayfa sayfa gelir
+  const { get, set, page, pageSize, queryString } = useListQuery()
+  const ordering = get('ordering')
+
   const [runs, setRuns] = useState([])
+  const [count, setCount] = useState(0)
+  const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [profiles, setProfiles] = useState([])
   const [softwareList, setSoftwareList] = useState([])
   const [loading, setLoading] = useState(true)
@@ -20,22 +29,35 @@ export default function RunsTab({ buildId }) {
   const [reloadKey, setReloadKey] = useState(0)
   const reload = () => setReloadKey((k) => k + 1)
 
-  // Testler ve profil adları (tabloda ve formda kullanılır) birlikte çekilir
+  // Profil adları ve yazılım listesi (filtre ve formdaki açılır listeler). Hazır yazılım
+  // listesi küçüktür, en büyük sayfa boyutuyla tek seferde alınır.
   useEffect(() => {
-    Promise.all([
-      api.get(`/builds/${buildId}/runs/`),
-      api.get(`/builds/${buildId}/profiles/`),
-      api.get('/software/'),
-    ])
-      .then(([runList, profileList, softwareData]) => {
-        setRuns(runList)
+    Promise.all([api.get(`/builds/${buildId}/profiles/`), api.get('/software/?page_size=100')])
+      .then(([profileList, softwareData]) => {
         setProfiles(profileList)
-        setSoftwareList(softwareData)
-        setError('')
+        setSoftwareList(softwareData.results)
       })
       .catch((err) => setError(err.message))
+  }, [buildId])
+
+  // Testler: filtre, sıralama ve sayfaya göre sunucudan gelir
+  useEffect(() => {
+    api
+      .get(`/builds/${buildId}/runs/?${queryString}`)
+      .then((data) => {
+        setRuns(data.results)
+        setCount(data.count)
+        setOutOfRange(false)
+        setError('')
+      })
+      .catch((err) => {
+        if (err.status === 404 && page > 1) setOutOfRange(true)
+        else setError(err.message)
+      })
       .finally(() => setLoading(false))
-  }, [buildId, reloadKey])
+    // page yalnızca 404'ün sayfa kaynaklı olup olmadığını ayırmak için okunur
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buildId, queryString, reloadKey])
 
   function handleSaved(saved) {
     setFormOpen(false)
@@ -87,6 +109,9 @@ export default function RunsTab({ buildId }) {
   const profileName = (id) => profiles.find((p) => p.id === id)?.name ?? '-'
   const show = (v) => (v === null || v === undefined ? '-' : v)
 
+  const filtered = Boolean(get('software') || get('profile') || get('throttled'))
+  const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
+
   return (
     <div>
       <div className="page-header">
@@ -125,19 +150,78 @@ export default function RunsTab({ buildId }) {
         </form>
       )}
 
+      <div className="filters">
+        <select
+          aria-label="Yazılım"
+          value={get('software')}
+          onChange={(e) => set({ software: e.target.value })}
+        >
+          <option value="">Tüm yazılımlar</option>
+          {softwareList.map((s) => (
+            <option key={s.id} value={s.id}>{s.name}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Profil"
+          value={get('profile')}
+          onChange={(e) => set({ profile: e.target.value })}
+        >
+          <option value="">Tüm profiller</option>
+          {profiles.map((p) => (
+            <option key={p.id} value={p.id}>{p.name}</option>
+          ))}
+        </select>
+        <label className="inline-label">
+          <input
+            type="checkbox"
+            checked={get('throttled') === 'true'}
+            onChange={(e) => set({ throttled: e.target.checked ? 'true' : '' })}
+          />
+          Sadece throttle
+        </label>
+        {filtered && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => set({ software: '', profile: '', throttled: '' })}
+          >
+            Filtreyi temizle
+          </button>
+        )}
+        <select
+          aria-label="Sayfa başına kayıt"
+          value={pageSize}
+          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+        >
+          {[10, 20, 50, 100].map((n) => (
+            <option key={n} value={n}>{n} / sayfa</option>
+          ))}
+        </select>
+      </div>
+
       {loading ? (
         <p>Yükleniyor...</p>
+      ) : outOfRange ? (
+        <p>
+          Bu sayfada kayıt yok.{' '}
+          <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
+        </p>
       ) : runs.length === 0 ? (
-        <p>Bu sistem için henüz test sonucu yok.</p>
+        <p>
+          {filtered
+            ? 'Filtreye uyan test yok.'
+            : 'Bu sistem için henüz test sonucu yok.'}
+        </p>
       ) : (
+        <>
         <table>
           <thead>
             <tr>
-              <th>Tarih</th>
+              <SortableTh label="Tarih" field="created_at" {...sortProps} />
               <th>Yazılım</th>
-              <th>Skor</th>
-              <th>CPU °C</th>
-              <th>GPU °C</th>
+              <SortableTh label="Skor" field="score" {...sortProps} />
+              <SortableTh label="CPU °C" field="max_cpu_temp_c" {...sortProps} />
+              <SortableTh label="GPU °C" field="max_gpu_temp_c" {...sortProps} />
               <th>Profil</th>
               <th>Durum</th>
               <th>Not</th>
@@ -178,6 +262,13 @@ export default function RunsTab({ buildId }) {
             ))}
           </tbody>
         </table>
+        <Pagination
+          page={page}
+          count={count}
+          pageSize={pageSize}
+          onChange={(p) => set({ page: p })}
+        />
+        </>
       )}
     </div>
   )

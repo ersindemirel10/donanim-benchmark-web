@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import BuildForm from './BuildForm.jsx'
 import ProfilesTab from './ProfilesTab.jsx'
@@ -15,7 +15,13 @@ export default function BuildDetail() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [editing, setEditing] = useState(false)
-  const [tab, setTab] = useState('general') // general | profiles | runs | compare
+  // Açık sekme adreste tutulur (?tab=runs): sayfa yenilenince aynı sekme açılır.
+  // Sekme değişince o sekmenin filtreleri (software, page...) temizlenir.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = searchParams.get('tab') || 'general' // general | profiles | runs | compare
+  function setTab(next) {
+    setSearchParams(next === 'general' ? {} : { tab: next })
+  }
 
   // Sistemin parçaları cevapta (component_details) gelir; tüm katalog çekilmez
   useEffect(() => {
