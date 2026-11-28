@@ -593,3 +593,71 @@ button[type='submit'].danger {
     font-size: 1.9rem;
   }
 }
+
+/* Sayfalama ve sıralama */
+.filters .btn,
+.filters .secondary {
+  white-space: nowrap;
+}
+
+.sort-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sort-button:hover {
+  text-decoration: underline;
+}
+
+.sort-arrow {
+  display: inline-block;
+  min-width: 1.2em;
+  font-size: 0.8em;
+  color: #2563eb;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.pagination-info {
+  color: #6b7280;
+  font-size: 0.9em;
+}
+
+.pagination-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pagination-buttons button.small {
+  margin-left: 0;
+}
+
+.pagination-buttons button.small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pagination-buttons button.page-current {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.pagination-gap {
+  padding: 0 4px;
+  color: #6b7280;
+}

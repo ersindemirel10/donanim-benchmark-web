@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { useAuth } from '../auth/AuthContext.jsx'
+import Pagination from '../Pagination.jsx'
+import SortableTh from '../SortableTh.jsx'
+import { useListQuery } from '../useListQuery.js'
 import ComponentForm from './ComponentForm.jsx'
 
 // Saat sütunu: CPU/GPU için "temel / boost", RAM için sadece hız, boşsa "-"
@@ -14,13 +17,16 @@ function clockText(c) {
 export default function Components() {
   const { user } = useAuth()
 
+  // Filtre, sıralama ve sayfa adres çubuğunda tutulur; liste sunucudan sayfa sayfa gelir
+  const { get, set, page, pageSize, queryString } = useListQuery()
+  const ordering = get('ordering')
+
   const [components, setComponents] = useState([])
+  const [count, setCount] = useState(0)
+  const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
-  const [typeFilter, setTypeFilter] = useState('')
-  const [search, setSearch] = useState('')
 
   // formOpen: false = kapalı, 'new' = yeni parça, nesne = düzenlenen parça
   const [formOpen, setFormOpen] = useState(false)
@@ -31,14 +37,19 @@ export default function Components() {
 
   useEffect(() => {
     api
-      .get('/components/')
-      .then((list) => {
-        setComponents(list)
+      .get(`/components/?${queryString}`)
+      .then((data) => {
+        setComponents(data.results)
+        setCount(data.count)
+        setOutOfRange(false)
         setError('')
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        if (err.status === 404) setOutOfRange(true)
+        else setError(err.message)
+      })
       .finally(() => setLoading(false))
-  }, [reloadKey])
+  }, [queryString, reloadKey])
 
   function handleSaved(saved, wasEdit) {
     setFormOpen(false)
@@ -62,11 +73,14 @@ export default function Components() {
     }
   }
 
-  const visible = components.filter((c) => {
-    if (typeFilter && c.type !== typeFilter) return false
-    const text = `${c.brand} ${c.name}`.toLowerCase()
-    return text.includes(search.toLowerCase())
-  })
+  // Arama kutusu Enter ya da "Ara" ile gönderilir (her tuşta istek atılmaz)
+  function handleSearch(e) {
+    e.preventDefault()
+    set({ search: new FormData(e.currentTarget).get('search').trim() })
+  }
+
+  const filtered = Boolean(get('type') || get('search'))
+  const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
 
   return (
     <div>
@@ -92,41 +106,68 @@ export default function Components() {
         />
       )}
 
-      <div className="filters">
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+      <form className="filters" onSubmit={handleSearch}>
+        <select value={get('type')} onChange={(e) => set({ type: e.target.value })}>
           <option value="">Tüm türler</option>
           <option value="CPU">CPU</option>
           <option value="GPU">GPU</option>
           <option value="RAM">RAM</option>
         </select>
+        {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
         <input
+          key={get('search')}
+          name="search"
+          defaultValue={get('search')}
           placeholder="Marka veya model ara..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
         />
-      </div>
+        <button type="submit" className="btn">Ara</button>
+        {filtered && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => set({ type: '', search: '' })}
+          >
+            Filtreyi temizle
+          </button>
+        )}
+        <select
+          aria-label="Sayfa başına kayıt"
+          value={pageSize}
+          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+        >
+          {[10, 20, 50, 100].map((n) => (
+            <option key={n} value={n}>{n} / sayfa</option>
+          ))}
+        </select>
+      </form>
 
       {loading ? (
         <p>Yükleniyor...</p>
-      ) : visible.length === 0 ? (
-        <p>Gösterilecek parça yok.</p>
+      ) : outOfRange ? (
+        <p>
+          Bu sayfada kayıt yok.{' '}
+          <button className="small" onClick={() => set({ page: 1 })}>1. sayfaya dön</button>
+        </p>
+      ) : components.length === 0 ? (
+        <p>{filtered ? 'Filtreye uyan parça yok.' : 'Henüz parça yok.'}</p>
       ) : (
+        <>
         <table>
           <thead>
             <tr>
-              <th>Tür</th>
-              <th>Marka</th>
-              <th>Model</th>
-              <th>Çekirdek</th>
-              <th>Saat (MHz)</th>
-              <th>TDP (W)</th>
-              <th>Maks. °C</th>
-              <th>Bellek (GB)</th>
+              <SortableTh label="Tür" field="type" {...sortProps} />
+              <SortableTh label="Marka" field="brand" {...sortProps} />
+              <SortableTh label="Model" field="name" {...sortProps} />
+              <SortableTh label="Çekirdek" field="cores" {...sortProps} />
+              <SortableTh label="Saat (MHz)" field="base_clock_mhz" {...sortProps} />
+              <SortableTh label="TDP (W)" field="tdp_w" {...sortProps} />
+              <SortableTh label="Maks. °C" field="max_temp_c" {...sortProps} />
+              <SortableTh label="Bellek (GB)" field="memory_gb" {...sortProps} />
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {visible.map((c) => (
+            {components.map((c) => (
               <tr key={c.id}>
                 <td>{c.type}</td>
                 <td>{c.brand}</td>
@@ -153,6 +194,13 @@ export default function Components() {
             ))}
           </tbody>
         </table>
+        <Pagination
+          page={page}
+          count={count}
+          pageSize={pageSize}
+          onChange={(p) => set({ page: p })}
+        />
+        </>
       )}
     </div>
   )
