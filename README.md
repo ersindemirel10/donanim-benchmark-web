@@ -160,6 +160,7 @@ Dönen durum kodları: `200`, `201`, `204`, `400` (doğrulama hatası), `401` (g
 - Throttle (ısıl kısıtlama) bilgisi test sonucu eklenirken hesaplanır. Sistemde kullanılan bir parçanın `max_temp_c` değeri değiştirilemez, ama sistemin parça listesi sonradan değiştirilirse (parça eklenir/çıkarılırsa) eski sonuçlar yeniden hesaplanmaz.
 - Profil silinirse o profile ait testler silinmez, profilsiz kalır.
 - Giriş denemelerine hız sınırı (throttling) yoktur.
+- Kıyas sekmesi, hangi yazılımlarla kaç test yapıldığını bulmak için sistemin testlerini 100'erlik sayfalarla sırayla okur. Yüzlerce test için sorun olmaz, ama binlerce testte istek sayısı artar; kalıcı çözüm bu özeti veren küçük bir backend ucu olurdu.
 - Kendi isteğinle çıkış yaptıktan sonra tarayıcının geri tuşuyla korumalı bir sayfaya dönersen, girişten sonra o sayfaya değil ana sayfaya gidilir.
 
 ## Durum
