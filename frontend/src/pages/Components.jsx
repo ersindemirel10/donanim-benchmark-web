@@ -146,7 +146,7 @@ export default function Components() {
       ) : outOfRange ? (
         <p>
           Bu sayfada kayıt yok.{' '}
-          <button className="small" onClick={() => set({ page: 1 })}>1. sayfaya dön</button>
+          <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
         </p>
       ) : components.length === 0 ? (
         <p>{filtered ? 'Filtreye uyan parça yok.' : 'Henüz parça yok.'}</p>

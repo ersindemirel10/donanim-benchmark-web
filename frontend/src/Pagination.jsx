@@ -19,7 +19,7 @@ export default function Pagination({ page, count, pageSize, onChange }) {
   return (
     <nav className="pagination" aria-label="Sayfalar">
       <span className="pagination-info">
-        {from}–{to} / {count} kayıt
+        {from === to ? `${from} / ${count}` : `${from}–${to} / ${count}`} kayıt
       </span>
       <div className="pagination-buttons">
         <button className="small" disabled={page <= 1} onClick={() => onChange(page - 1)}>

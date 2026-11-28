@@ -4,7 +4,7 @@ Hepsi sorgu parametresiyle çalışır (örn. /components/?type=CPU&search=ryzen
 Geçersiz bir değer sessizce yok sayılmaz, 400 döner. Böylece yazım hatası
 "filtre uygulandı" sanılmaz.
 """
-from django.db.models import Q
+from django.db.models import F, Q
 from rest_framework.exceptions import ValidationError
 
 
@@ -62,10 +62,14 @@ def search(queryset, request, fields):
 
 def order(queryset, request, allowed, default):
     """?ordering=alan veya ?ordering=-alan: sadece izin verilen alanlarla sıralar.
-    Eşitlikte sıra değişmesin diye id ikinci ölçüt olur (sayfalar karışmaz)."""
+    Boş değerler (örn. RAM'in TDP'si) iki yönde de sona gider; böylece artan sıralamada
+    liste boş satırlarla başlamaz. Eşitlikte sıra değişmesin diye id ikinci ölçüt olur
+    (sayfalar karışmaz)."""
     value = _param(request, 'ordering')
     if not value:
         return queryset.order_by(*default)
     if value.lstrip('-') not in allowed:
         raise ValidationError({'ordering': f"Geçersiz alan. Seçenekler: {', '.join(allowed)}."})
-    return queryset.order_by(value, 'id')
+    field = F(value.lstrip('-'))
+    primary = field.desc(nulls_last=True) if value.startswith('-') else field.asc(nulls_last=True)
+    return queryset.order_by(primary, 'id')
