@@ -1,29 +1,52 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import Pagination from '../Pagination.jsx'
 
-const TYPES = ['CPU', 'GPU', 'RAM']
+const TYPE_ORDER = { CPU: 0, GPU: 1, RAM: 2 }
+const PICKER_PAGE_SIZE = 8
 
 // build verilirse düzenleme (PUT), verilmezse yeni sistem (POST)
 export default function BuildForm({ build, onSaved, onCancel }) {
   const [name, setName] = useState(build?.name ?? '')
   const [formFactor, setFormFactor] = useState(build?.form_factor ?? 'Laptop')
   const [description, setDescription] = useState(build?.description ?? '')
-  const [selected, setSelected] = useState(build?.components ?? []) // parça id listesi
+  // Seçilen parçalar (tam nesne): arama sonuçları değişse de seçim kaybolmasın
+  const [selected, setSelected] = useState(build?.component_details ?? [])
 
-  const [allComponents, setAllComponents] = useState([])
+  // Parça seçici: katalog büyük ve sayfalı olduğu için aranarak seçilir
+  const [pickType, setPickType] = useState('')
+  const [searchText, setSearchText] = useState('')
+  const [query, setQuery] = useState('') // "Ara"ya basılınca uygulanan arama
+  const [pickPage, setPickPage] = useState(1)
+  const [found, setFound] = useState({ results: [], count: 0 })
+
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // Seçilebilecek parçalar: katalogdaki tüm parçalar
   useEffect(() => {
+    const params = new URLSearchParams({ page: pickPage, page_size: PICKER_PAGE_SIZE })
+    if (pickType) params.set('type', pickType)
+    if (query) params.set('search', query)
     api
-      .get('/components/')
-      .then(setAllComponents)
-      .catch((err) => setError(err.message))
-  }, [])
+      .get(`/components/?${params}`)
+      .then(setFound)
+      .catch((err) => {
+        if (err.status === 404) setFound({ results: [], count: 0 })
+        else setError(err.message)
+      })
+  }, [pickType, query, pickPage])
 
-  function toggle(id) {
-    setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
+  function applySearch() {
+    setQuery(searchText.trim())
+    setPickPage(1)
+  }
+
+  function add(component) {
+    if (!selected.some((c) => c.id === component.id)) setSelected([...selected, component])
+  }
+
+  function remove(id) {
+    setSelected(selected.filter((c) => c.id !== id))
   }
 
   async function handleSubmit(e) {
@@ -35,7 +58,7 @@ export default function BuildForm({ build, onSaved, onCancel }) {
         name,
         form_factor: formFactor,
         description,
-        components: selected,
+        components: selected.map((c) => c.id),
       }
       const saved = build
         ? await api.put(`/builds/${build.id}/`, payload)
@@ -47,6 +70,11 @@ export default function BuildForm({ build, onSaved, onCancel }) {
       setSubmitting(false)
     }
   }
+
+  const sortedSelected = [...selected].sort(
+    (a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9),
+  )
+  const hasFilter = Boolean(pickType || query)
 
   return (
     <form className="card" onSubmit={handleSubmit}>
@@ -76,29 +104,86 @@ export default function BuildForm({ build, onSaved, onCancel }) {
         />
       </label>
 
-      <h4>Parçalar</h4>
-      {allComponents.length === 0 && (
-        <p className="hint">Henüz parça yok. Önce "Parçalar" sayfasından parça ekle.</p>
+      <h4>Seçilen parçalar ({selected.length})</h4>
+      {sortedSelected.length === 0 ? (
+        <p className="hint">Henüz parça seçilmedi. Aşağıdan arayıp ekle.</p>
+      ) : (
+        <ul className="part-list">
+          {sortedSelected.map((c) => (
+            <li key={c.id} className="part-row">
+              <span>{`${c.type}: ${c.brand} ${c.name}`}</span>
+              <button type="button" className="small danger" onClick={() => remove(c.id)}>
+                Çıkar
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-      {TYPES.map((type) => {
-        const items = allComponents.filter((c) => c.type === type)
-        if (items.length === 0) return null
-        return (
-          <fieldset key={type} className="picker">
-            <legend>{type}</legend>
-            {items.map((c) => (
-              <label key={c.id} className="check">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(c.id)}
-                  onChange={() => toggle(c.id)}
-                />
-                {c.brand} {c.name}
-              </label>
-            ))}
-          </fieldset>
-        )
-      })}
+
+      <h4>Parça ekle</h4>
+      <div className="filters">
+        <select
+          aria-label="Parça türü"
+          value={pickType}
+          onChange={(e) => {
+            setPickType(e.target.value)
+            setPickPage(1)
+          }}
+        >
+          <option value="">Tüm türler</option>
+          <option value="CPU">CPU</option>
+          <option value="GPU">GPU</option>
+          <option value="RAM">RAM</option>
+        </select>
+        <input
+          value={searchText}
+          placeholder="Marka veya model ara..."
+          onChange={(e) => setSearchText(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter bu iç aramayı çalıştırır, sistem formunu göndermez
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              applySearch()
+            }
+          }}
+        />
+        <button type="button" className="btn" onClick={applySearch}>Ara</button>
+      </div>
+
+      {found.results.length === 0 ? (
+        <p className="hint">
+          {hasFilter
+            ? 'Filtreye uyan parça yok.'
+            : 'Katalogda parça yok. Önce "Parçalar" sayfasından parça ekle.'}
+        </p>
+      ) : (
+        <>
+          <ul className="part-list">
+            {found.results.map((c) => {
+              const added = selected.some((s) => s.id === c.id)
+              return (
+                <li key={c.id} className="part-row">
+                  <span>{`${c.type}: ${c.brand} ${c.name}`}</span>
+                  <button
+                    type="button"
+                    className="small"
+                    disabled={added}
+                    onClick={() => add(c)}
+                  >
+                    {added ? 'Eklendi' : 'Ekle'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <Pagination
+            page={pickPage}
+            count={found.count}
+            pageSize={PICKER_PAGE_SIZE}
+            onChange={setPickPage}
+          />
+        </>
+      )}
 
       <div className="actions">
         <button type="submit" disabled={submitting}>

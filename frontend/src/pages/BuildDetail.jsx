@@ -11,20 +11,17 @@ export default function BuildDetail() {
   const navigate = useNavigate()
 
   const [build, setBuild] = useState(null)
-  const [components, setComponents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [editing, setEditing] = useState(false)
   const [tab, setTab] = useState('general') // general | profiles | runs | compare
 
-  // Sistem ve parça kataloğu birlikte çekilir (parça id'lerini isme çevirmek için)
+  // Sistemin parçaları cevapta (component_details) gelir; tüm katalog çekilmez
   useEffect(() => {
-    Promise.all([api.get(`/builds/${id}/`), api.get('/components/')])
-      .then(([buildData, componentList]) => {
-        setBuild(buildData)
-        setComponents(componentList)
-      })
+    api
+      .get(`/builds/${id}/`)
+      .then(setBuild)
       .catch((err) => setError(err.message)) // 404: yok, 403: başkasına ait
       .finally(() => setLoading(false))
   }, [id])
@@ -60,12 +57,10 @@ export default function BuildDetail() {
     )
   }
 
-  const byId = Object.fromEntries(components.map((c) => [c.id, c]))
-
   // Parçaları CPU, GPU, RAM sırasıyla göster
   const typeOrder = { CPU: 0, GPU: 1, RAM: 2 }
-  const sortedComponentIds = [...build.components].sort(
-    (a, b) => (typeOrder[byId[a]?.type] ?? 9) - (typeOrder[byId[b]?.type] ?? 9),
+  const sortedComponents = [...build.component_details].sort(
+    (a, b) => (typeOrder[a.type] ?? 9) - (typeOrder[b.type] ?? 9),
   )
 
   return (
@@ -127,18 +122,13 @@ export default function BuildDetail() {
             <strong>Açıklama:</strong> {build.description || '-'}
           </p>
           <h4>Parçalar</h4>
-          {build.components.length === 0 ? (
+          {sortedComponents.length === 0 ? (
             <p className="hint">Bu sisteme henüz parça eklenmemiş.</p>
           ) : (
             <ul>
-              {sortedComponentIds.map((cid) => {
-                const c = byId[cid]
-                return (
-                  <li key={cid}>
-                    {c ? `${c.type}: ${c.brand} ${c.name}` : `Parça #${cid}`}
-                  </li>
-                )
-              })}
+              {sortedComponents.map((c) => (
+                <li key={c.id}>{`${c.type}: ${c.brand} ${c.name}`}</li>
+              ))}
             </ul>
           )}
         </div>

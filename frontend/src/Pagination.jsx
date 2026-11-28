@@ -22,7 +22,7 @@ export default function Pagination({ page, count, pageSize, onChange }) {
         {from === to ? `${from} / ${count}` : `${from}–${to} / ${count}`} kayıt
       </span>
       <div className="pagination-buttons">
-        <button className="small" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        <button type="button" className="small" disabled={page <= 1} onClick={() => onChange(page - 1)}>
           Önceki
         </button>
         {pageItems(page, pages).map((item) =>
@@ -31,6 +31,7 @@ export default function Pagination({ page, count, pageSize, onChange }) {
           ) : (
             <button
               key={item}
+              type="button"
               className={item === page ? 'small page-current' : 'small'}
               aria-current={item === page ? 'page' : undefined}
               onClick={() => onChange(item)}
@@ -39,7 +40,7 @@ export default function Pagination({ page, count, pageSize, onChange }) {
             </button>
           ),
         )}
-        <button className="small" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+        <button type="button" className="small" disabled={page >= pages} onClick={() => onChange(page + 1)}>
           Sonraki
         </button>
       </div>
