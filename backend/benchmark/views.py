@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
+from . import filtering
 from .models import BenchmarkRun, BenchmarkSoftware, Component, SystemBuild, TuningProfile
 from .permissions import IsBuildOwner, IsCreatorOrReadOnly
 from .serializers import (
@@ -159,13 +160,39 @@ class ChangePasswordView(APIView):
         return Response({'detail': 'Şifre değiştirildi.'})
 
 
+COMPONENT_ORDER_FIELDS = [
+    'id', 'type', 'brand', 'name', 'cores', 'base_clock_mhz', 'boost_clock_mhz',
+    'tdp_w', 'max_temp_c', 'memory_gb',
+]
+
+
 @extend_schema(tags=['Components'])
+@extend_schema_view(
+    get=extend_schema(
+        summary='Parçaları listele (sayfalı, filtreli)',
+        parameters=[
+            OpenApiParameter('type', str, description='CPU, GPU veya RAM'),
+            OpenApiParameter('brand', str, description='Marka (birebir, harf duyarsız)'),
+            OpenApiParameter('search', str, description='Marka veya modelde arar'),
+            OpenApiParameter(
+                'ordering', str, description='Sıralama alanı, tersi için başına - koy. '
+                + ', '.join(COMPONENT_ORDER_FIELDS)
+            ),
+        ],
+    )
+)
 class ComponentListCreateView(generics.ListCreateAPIView):
     """GET: parçaları listeler (herkes). POST: parça ekler (giriş gerekir)."""
 
-    queryset = Component.objects.all().order_by('id')
     serializer_class = ComponentSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        qs = Component.objects.all()
+        qs = filtering.choice(qs, self.request, 'type', Component.Type.values)
+        qs = filtering.iexact(qs, self.request, 'brand')
+        qs = filtering.search(qs, self.request, ['brand', 'name'])
+        return filtering.order(qs, self.request, COMPONENT_ORDER_FIELDS, ['id'])
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -229,7 +256,23 @@ class ComponentDetailView(generics.RetrieveUpdateDestroyAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+BUILD_ORDER_FIELDS = ['id', 'name', 'form_factor', 'created_at']
+
+
 @extend_schema(tags=['Builds'])
+@extend_schema_view(
+    get=extend_schema(
+        summary='Sistemlerimi listele (sayfalı, filtreli)',
+        parameters=[
+            OpenApiParameter('form_factor', str, description='Laptop veya Masaüstü'),
+            OpenApiParameter('search', str, description='Ad veya açıklamada arar'),
+            OpenApiParameter(
+                'ordering', str, description='Sıralama alanı, tersi için başına - koy. '
+                + ', '.join(BUILD_ORDER_FIELDS)
+            ),
+        ],
+    )
+)
 class BuildListCreateView(generics.ListCreateAPIView):
     """GET: giriş yapan kullanıcının sistemleri. POST: yeni sistem ekler."""
 
@@ -240,7 +283,10 @@ class BuildListCreateView(generics.ListCreateAPIView):
         # Swagger şemayı oluştururken giriş yapılmış kullanıcı yoktur
         if getattr(self, 'swagger_fake_view', False):
             return SystemBuild.objects.none()
-        return SystemBuild.objects.filter(owner=self.request.user).order_by('id')
+        qs = SystemBuild.objects.filter(owner=self.request.user)
+        qs = filtering.choice(qs, self.request, 'form_factor', SystemBuild.FormFactor.values)
+        qs = filtering.search(qs, self.request, ['name', 'description'])
+        return filtering.order(qs, self.request, BUILD_ORDER_FIELDS, ['id'])
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -279,6 +325,8 @@ class ProfileListCreateView(OwnedBuildMixin, generics.ListCreateAPIView):
 
     serializer_class = ProfileSerializer
     permission_classes = [permissions.IsAuthenticated]
+    # Bir sistemin profil sayısı az ve test formundaki açılır listeler hepsine ihtiyaç duyar
+    pagination_class = None
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):
@@ -298,7 +346,24 @@ class ProfileDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [permissions.IsAuthenticated, IsBuildOwner]
 
 
+RUN_ORDER_FIELDS = ['id', 'score', 'created_at', 'max_cpu_temp_c', 'max_gpu_temp_c']
+
+
 @extend_schema(tags=['Runs'])
+@extend_schema_view(
+    get=extend_schema(
+        summary='Sistemin testlerini listele (sayfalı, filtreli)',
+        parameters=[
+            OpenApiParameter('software', int, description='Yazılım id'),
+            OpenApiParameter('profile', int, description='Profil id'),
+            OpenApiParameter('throttled', bool, description='true: sadece throttle olanlar'),
+            OpenApiParameter(
+                'ordering', str, description='Sıralama alanı, tersi için başına - koy '
+                '(varsayılan: en yeni önce). ' + ', '.join(RUN_ORDER_FIELDS)
+            ),
+        ],
+    )
+)
 class RunListCreateView(OwnedBuildMixin, generics.ListCreateAPIView):
     """Bir sistemin benchmark sonuçları. GET: listele (yeniden eskiye), POST: ekle.
     POST sırasında termal darboğaz backend tarafından otomatik tespit edilir."""
@@ -309,7 +374,11 @@ class RunListCreateView(OwnedBuildMixin, generics.ListCreateAPIView):
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):
             return BenchmarkRun.objects.none()
-        return self.build.runs.order_by('-id')
+        qs = self.build.runs.select_related('software', 'profile')
+        qs = filtering.integer(qs, self.request, 'software', field='software_id')
+        qs = filtering.integer(qs, self.request, 'profile', field='profile_id')
+        qs = filtering.boolean(qs, self.request, 'throttled')
+        return filtering.order(qs, self.request, RUN_ORDER_FIELDS, ['-id'])
 
     def get_serializer_context(self):
         # Serializer, seçilen profilin bu sisteme ait olup olmadığını kontrol edebilsin
@@ -341,13 +410,34 @@ class RunDetailView(generics.RetrieveUpdateDestroyAPIView):
         return RunSerializer
 
 
+SOFTWARE_ORDER_FIELDS = ['id', 'name', 'category']
+
+
 @extend_schema(tags=['Software'])
+@extend_schema_view(
+    get=extend_schema(
+        summary='Yazılımları listele (sayfalı, filtreli)',
+        parameters=[
+            OpenApiParameter('category', str, description='CPU, GPU veya Genel'),
+            OpenApiParameter('search', str, description='Yazılım adında arar'),
+            OpenApiParameter(
+                'ordering', str, description='Sıralama alanı, tersi için başına - koy. '
+                + ', '.join(SOFTWARE_ORDER_FIELDS)
+            ),
+        ],
+    )
+)
 class SoftwareListCreateView(generics.ListCreateAPIView):
     """GET: benchmark yazılımlarını listeler (herkes). POST: yazılım ekler (giriş gerekir)."""
 
-    queryset = BenchmarkSoftware.objects.all().order_by('name')
     serializer_class = SoftwareSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        qs = BenchmarkSoftware.objects.all()
+        qs = filtering.choice(qs, self.request, 'category', BenchmarkSoftware.Category.values)
+        qs = filtering.search(qs, self.request, ['name'])
+        return filtering.order(qs, self.request, SOFTWARE_ORDER_FIELDS, ['name', 'id'])
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)

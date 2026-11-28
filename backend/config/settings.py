@@ -133,6 +133,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'EXCEPTION_HANDLER': 'benchmark.exceptions.turkish_exception_handler',
+    # Tüm listeler sayfalanır (varsayılan 20 kayıt). Sayfalanmayacak liste açıkça belirtir.
+    'DEFAULT_PAGINATION_CLASS': 'benchmark.pagination.StandardPagination',
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),

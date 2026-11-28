@@ -120,6 +120,22 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 | GET, POST | `/builds/{id}/runs/` | Sistemin test sonuçlarını listele / ekle |
 | GET, PUT, PATCH, DELETE | `/runs/{id}/` | Tek test sonucu (güncellemede sadece `notes`) |
 
+### Sayfalama, filtreleme ve sıralama
+
+Parça, yazılım, sistem ve test listeleri sayfalıdır ve cevap `{count, next, previous, results}` biçimindedir. Sistemin profil listesi sayfalanmaz (sistem başına az sayıda olur ve test formundaki açılır liste hepsini ister). Filtre, arama ve sıralama sorgu parametresiyle yapılır, hepsi backend'de uygulanır; geçersiz değer `400` döner.
+
+| Parametre | Her listede | Açıklama |
+|-----------|-------------|----------|
+| `page`, `page_size` | Evet | Sayfa numarası; sayfa başına kayıt (varsayılan 20, en fazla 100) |
+| `ordering` | Evet | Sıralama alanı, tersi için başına `-` (örn. `-tdp_w`). İzin verilen alanlar Swagger'da yazar |
+| `search` | Parça, yazılım, sistem | Parça: marka/model. Yazılım: ad. Sistem: ad/açıklama |
+| `type`, `brand` | Parça | `CPU`/`GPU`/`RAM`; marka (harf duyarsız) |
+| `category` | Yazılım | `CPU`/`GPU`/`Genel` |
+| `form_factor` | Sistem | `Laptop`/`Masaüstü` |
+| `software`, `profile`, `throttled` | Test | Yazılım id, profil id, `true`/`false` |
+
+Örnek: `/components/?type=GPU&search=rtx&ordering=-tdp_w&page=2&page_size=10`
+
 Korumalı endpoint'leri Swagger'da denemek için `login` cevabındaki `access` token'ı sağ üstteki **Authorize** butonuna yapıştır (başına `Bearer` yazma). Access token 10 dakika geçerli.
 
 Dönen durum kodları: `200`, `201`, `204`, `400` (doğrulama hatası), `401` (giriş yok / token geçersiz), `403` (başkasının kaydı), `404`, `409` (kullanıcı adı/e-posta zaten var, ya da silinmek istenen parça bir sistemde kullanılıyor).
@@ -142,7 +158,6 @@ Dönen durum kodları: `200`, `201`, `204`, `400` (doğrulama hatası), `401` (g
 - Throttle (ısıl kısıtlama) bilgisi test sonucu eklenirken hesaplanır. Sistemde kullanılan bir parçanın `max_temp_c` değeri değiştirilemez, ama sistemin parça listesi sonradan değiştirilirse (parça eklenir/çıkarılırsa) eski sonuçlar yeniden hesaplanmaz.
 - Profil silinirse o profile ait testler silinmez, profilsiz kalır.
 - Giriş denemelerine hız sınırı (throttling) yoktur.
-- Listeler sayfalanmaz; veri hacminin küçük olduğu varsayılmıştır. Büyürse DRF'nin `PageNumberPagination` ayarı açılır ve frontend listeleri `results` alanından okur.
 - Kendi isteğinle çıkış yaptıktan sonra tarayıcının geri tuşuyla korumalı bir sayfaya dönersen, girişten sonra o sayfaya değil ana sayfaya gidilir.
 
 ## Durum
