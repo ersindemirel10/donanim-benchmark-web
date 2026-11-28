@@ -2,6 +2,7 @@ from django.urls import path
 from drf_spectacular.utils import extend_schema
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .admin_views import AdminUserDetailView, AdminUserListView
 from .views import (
     BuildCompareView, BuildDetailView, BuildListCreateView, ChangePasswordView,
     ComponentDetailView, ComponentListCreateView, MeView,
@@ -17,6 +18,8 @@ urlpatterns = [
     path('auth/refresh/', RefreshView.as_view(), name='token-refresh'),
     path('auth/me/', MeView.as_view(), name='me'),
     path('auth/change-password/', ChangePasswordView.as_view(), name='change-password'),
+    path('admin/users/', AdminUserListView.as_view(), name='admin-user-list'),
+    path('admin/users/<int:pk>/', AdminUserDetailView.as_view(), name='admin-user-detail'),
     path('components/', ComponentListCreateView.as_view(), name='component-list'),
     path('components/<int:pk>/', ComponentDetailView.as_view(), name='component-detail'),
     path('software/', SoftwareListCreateView.as_view(), name='software-list'),

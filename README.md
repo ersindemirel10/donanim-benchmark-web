@@ -122,6 +122,12 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 | GET, POST | `/builds/{id}/runs/` | Sistemin test sonuçlarını listele / ekle |
 | GET, PUT, PATCH, DELETE | `/runs/{id}/` | Tek test sonucu (güncellemede sadece `notes`) |
 
+**Yönetici** (sadece `is_staff` kullanıcılar; diğerleri `403`)
+| Metot | Adres | Açıklama |
+|-------|-------|----------|
+| GET | `/admin/users/` | Kullanıcı listesi (sayfalı): her kullanıcıda sistem, eklediği parça ve yazılım sayısı |
+| GET, PATCH, DELETE | `/admin/users/{id}/` | Kullanıcıyı gör, düzenle (`username`, `email`, `is_active`, `is_staff`), sil |
+
 ### Sayfalama, filtreleme ve sıralama
 
 Parça, yazılım, sistem ve test listeleri sayfalıdır ve cevap `{count, next, previous, results}` biçimindedir. Sistemin profil listesi sayfalanmaz (sistem başına az sayıda olur ve test formundaki açılır liste hepsini ister). Filtre, arama ve sıralama sorgu parametresiyle yapılır, hepsi backend'de uygulanır; geçersiz değer `400` döner.
@@ -151,6 +157,7 @@ Dönen durum kodları: `200`, `201`, `204`, `400` (doğrulama hatası), `401` (g
 - **Parça türüne göre alanlar:** CPU için baz saat, TDP ve max sıcaklık zorunlu (boost saat ve çekirdek sayısı isteğe bağlı), GPU için TDP, VRAM ve max sıcaklık zorunlu (saatler isteğe bağlı, çekirdek alanı yok). Max sıcaklık zorunludur çünkü throttle tespiti buna dayanır. Saatler girilirse boost, baz saatten küçük olamaz. RAM için hız, kapasite (GB), bellek türü ve CL zorunlu; RAM'de çekirdek, boost, TDP ve max sıcaklık boş olmalı. CPU'da bellek alanları, GPU'da çekirdek, bellek türü ve CL boş olmalı. PUT'ta gönderilmeyen alanlar kayıttaki eski değerinde kalır; arayüz tüm alanları gönderir, Swagger'dan tür değiştirirken ilgisiz alanlar açıkça `null` verilmelidir. Sayısal alanlar en az 1.
 - **Kullanımdaki parça:** Bir sistemde kullanılan parçanın türü ve `max_temp_c` değeri değiştirilemez (`409`), çünkü throttle tespiti buna dayanır. Diğer alanlar değişebilir.
 - **Silme:** Bir sistemde kullanılan parça silinemez (`409`). Bir test sonucunda kullanılan benchmark yazılımı da silinemez (`409`). Hesap silinirse kullanıcının sistemleri, profilleri ve test sonuçları silinir; parçaları ve eklediği yazılımlar katalogda sahipsiz kalır. Sistem silinirse profilleri ve test sonuçları da silinir. Profil silinirse testleri kalır, profilsiz görünür.
+- **Yönetici işlemleri:** Yönetici kendi hesabını silemez, pasifleştiremez ve yöneticilikten çıkaramaz (`409`); böylece sistemde hep en az bir aktif yönetici kalır. Pasif (`is_active=false`) kullanıcı giriş yapamaz ve elindeki token'lar da çalışmaz (`401`). Şifre yönetici ekranından değiştirilmez. Kullanıcı silinince sistemleri (profil ve testleriyle) silinir, parça ve yazılımları sahipsiz kalır. Kullanıcı listesinde `search` (kullanıcı adı/e-posta), `is_staff`, `is_active` ve `ordering` (`id`, `username`, `email`, `date_joined`, `last_login`) kullanılabilir.
 - **Sahiplik:** Parçayı ekleyen kullanıcı veya yönetici (`is_staff`), sistemi/profili/test sonucunu sadece sistemin sahibi değiştirebilir.
 
 ## Bilinen sınırlamalar

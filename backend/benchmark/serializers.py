@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
 
 from .models import BenchmarkRun, BenchmarkSoftware, Component, SystemBuild, TuningProfile
 
@@ -221,3 +222,32 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 class DeleteAccountSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
+
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    """Yönetici ekranı için kullanıcı: hesap bilgileri ve ekledikleri kayıtların sayısı.
+    Sayılar view'daki annotate ile gelir (şifre asla dönmez)."""
+
+    builds_count = serializers.IntegerField(read_only=True, label='Sistem sayısı')
+    components_count = serializers.IntegerField(read_only=True, label='Eklediği parça sayısı')
+    software_count = serializers.IntegerField(read_only=True, label='Eklediği yazılım sayısı')
+
+    class Meta:
+        model = User
+        fields = [
+            'id', 'username', 'email', 'is_active', 'is_staff', 'date_joined', 'last_login',
+            'builds_count', 'components_count', 'software_count',
+        ]
+        read_only_fields = ['id', 'date_joined', 'last_login']
+        extra_kwargs = {
+            'email': {'required': False, 'allow_blank': False},
+            'is_active': {'label': 'Aktif', 'help_text': 'Pasif kullanıcı giriş yapamaz.'},
+            'is_staff': {'label': 'Yönetici'},
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Kullanıcı adı çakışmasını view 409 ile bildirir (kayıt ve /auth/me/ ile aynı).
+        # Alanın benzersizlik doğrulayıcısı 400 verdiği için çıkarılır; karakter kuralı kalır.
+        username = self.fields['username']
+        username.validators = [v for v in username.validators if not isinstance(v, UniqueValidator)]
