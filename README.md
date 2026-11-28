@@ -125,6 +125,7 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 **Yönetici** (sadece `is_staff` kullanıcılar; diğerleri `403`)
 | Metot | Adres | Açıklama |
 |-------|-------|----------|
+| GET | `/admin/stats/` | Özet: kullanıcı, parça (türe göre), yazılım, sistem ve test sayıları, throttle oranı, en çok test edilen 5 yazılım, son kayıt olan 5 kullanıcı |
 | GET | `/admin/users/` | Kullanıcı listesi (sayfalı): her kullanıcıda sistem, eklediği parça ve yazılım sayısı |
 | GET, PATCH, DELETE | `/admin/users/{id}/` | Kullanıcıyı gör, düzenle (`username`, `email`, `is_active`, `is_staff`), sil |
 

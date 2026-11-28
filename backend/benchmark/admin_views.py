@@ -1,13 +1,17 @@
 from django.contrib.auth import get_user_model
-from django.db.models import Count
+from django.db.models import Count, Q
+from django.utils import timezone
+from datetime import timedelta
 from drf_spectacular.utils import (
     OpenApiParameter, OpenApiResponse, extend_schema, extend_schema_view,
 )
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from . import filtering
-from .serializers import AdminUserSerializer
+from .models import BenchmarkRun, BenchmarkSoftware, Component, SystemBuild
+from .serializers import AdminStatsSerializer, AdminUserSerializer
 
 User = get_user_model()
 
@@ -152,3 +156,58 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
             )
         self.perform_destroy(target)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(
+    tags=['Admin'],
+    summary='Özet istatistikler (yönetici)',
+    responses={
+        200: AdminStatsSerializer,
+        401: OpenApiResponse(description='Giriş gerekli'),
+        403: OpenApiResponse(description='Sadece yöneticiler'),
+    },
+)
+class AdminStatsView(APIView):
+    """Yönetim sayfasının özeti: toplam sayılar, throttle oranı, en çok test edilen yazılımlar
+    ve son kayıt olan kullanıcılar. Sadece yöneticiler (is_staff) erişir."""
+
+    permission_classes = [permissions.IsAdminUser]
+
+    def get(self, request):
+        week_ago = timezone.now() - timedelta(days=7)
+        user_counts = User.objects.aggregate(
+            total=Count('id'),
+            active=Count('id', filter=Q(is_active=True)),
+            staff=Count('id', filter=Q(is_staff=True)),
+            new_last_7_days=Count('id', filter=Q(date_joined__gte=week_ago)),
+        )
+        by_type = Component.objects.aggregate(
+            total=Count('id'),
+            cpu=Count('id', filter=Q(type=Component.Type.CPU)),
+            gpu=Count('id', filter=Q(type=Component.Type.GPU)),
+            ram=Count('id', filter=Q(type=Component.Type.RAM)),
+        )
+        run_counts = BenchmarkRun.objects.aggregate(
+            total=Count('id'), throttled=Count('id', filter=Q(throttled=True))
+        )
+        run_counts['throttled_percent'] = (
+            round(run_counts['throttled'] * 100 / run_counts['total'], 1)
+            if run_counts['total'] else 0.0
+        )
+        top_software = (
+            BenchmarkSoftware.objects.annotate(runs_count=Count('runs'))
+            .filter(runs_count__gt=0)
+            .order_by('-runs_count', 'name')
+            .values('id', 'name', 'runs_count')[:5]
+        )
+        recent_users = users_with_counts().order_by('-date_joined', '-id')[:5]
+
+        return Response({
+            'users': user_counts,
+            'components': by_type,
+            'software': BenchmarkSoftware.objects.count(),
+            'builds': SystemBuild.objects.count(),
+            'runs': run_counts,
+            'top_software': list(top_software),
+            'recent_users': AdminUserSerializer(recent_users, many=True).data,
+        })

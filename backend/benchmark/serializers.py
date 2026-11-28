@@ -251,3 +251,40 @@ class AdminUserSerializer(serializers.ModelSerializer):
         # Alanın benzersizlik doğrulayıcısı 400 verdiği için çıkarılır; karakter kuralı kalır.
         username = self.fields['username']
         username.validators = [v for v in username.validators if not isinstance(v, UniqueValidator)]
+
+
+# Yönetici özeti cevabı (view elle üretir; bu sınıflar Swagger şeması içindir)
+class _UsersStatsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    active = serializers.IntegerField()
+    staff = serializers.IntegerField()
+    new_last_7_days = serializers.IntegerField()
+
+
+class _ComponentsStatsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    cpu = serializers.IntegerField()
+    gpu = serializers.IntegerField()
+    ram = serializers.IntegerField()
+
+
+class _RunsStatsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    throttled = serializers.IntegerField()
+    throttled_percent = serializers.FloatField(help_text='Tüm testlerin yüzde kaçı throttle oldu')
+
+
+class _TopSoftwareSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    runs_count = serializers.IntegerField()
+
+
+class AdminStatsSerializer(serializers.Serializer):
+    users = _UsersStatsSerializer()
+    components = _ComponentsStatsSerializer()
+    software = serializers.IntegerField(help_text='Toplam benchmark yazılımı sayısı')
+    builds = serializers.IntegerField(help_text='Toplam sistem sayısı (tüm kullanıcılar)')
+    runs = _RunsStatsSerializer()
+    top_software = _TopSoftwareSerializer(many=True)
+    recent_users = AdminUserSerializer(many=True)
