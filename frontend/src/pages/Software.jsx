@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { useAuth } from '../auth/AuthContext.jsx'
+import Pagination from '../Pagination.jsx'
+import SortableTh from '../SortableTh.jsx'
+import { useListQuery } from '../useListQuery.js'
 import SoftwareForm from './SoftwareForm.jsx'
 
 export default function Software() {
   const { user } = useAuth()
 
+  // Filtre, sıralama ve sayfa adres çubuğunda tutulur; liste sunucudan sayfa sayfa gelir
+  const { get, set, page, pageSize, queryString } = useListQuery()
+  const ordering = get('ordering')
+
   const [list, setList] = useState([])
+  const [count, setCount] = useState(0)
+  const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
-  const [categoryFilter, setCategoryFilter] = useState('')
-  const [search, setSearch] = useState('')
 
   // formOpen: false = kapalı, 'new' = yeni yazılım, nesne = düzenlenen yazılım
   const [formOpen, setFormOpen] = useState(false)
@@ -23,14 +29,19 @@ export default function Software() {
 
   useEffect(() => {
     api
-      .get('/software/')
+      .get(`/software/?${queryString}`)
       .then((data) => {
-        setList(data)
+        setList(data.results)
+        setCount(data.count)
+        setOutOfRange(false)
         setError('')
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => {
+        if (err.status === 404) setOutOfRange(true)
+        else setError(err.message)
+      })
       .finally(() => setLoading(false))
-  }, [reloadKey])
+  }, [queryString, reloadKey])
 
   function handleSaved(saved, wasEdit) {
     setFormOpen(false)
@@ -54,10 +65,14 @@ export default function Software() {
     }
   }
 
-  const visible = list.filter((s) => {
-    if (categoryFilter && s.category !== categoryFilter) return false
-    return s.name.toLowerCase().includes(search.toLowerCase())
-  })
+  // Arama kutusu Enter ya da "Ara" ile gönderilir (her tuşta istek atılmaz)
+  function handleSearch(e) {
+    e.preventDefault()
+    set({ search: new FormData(e.currentTarget).get('search').trim() })
+  }
+
+  const filtered = Boolean(get('category') || get('search'))
+  const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
 
   // Kaydı kimin eklediği: hazır kayıtların sahibi yoktur
   function ownerText(item) {
@@ -93,37 +108,64 @@ export default function Software() {
         />
       )}
 
-      <div className="filters">
-        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+      <form className="filters" onSubmit={handleSearch}>
+        <select value={get('category')} onChange={(e) => set({ category: e.target.value })}>
           <option value="">Tüm kategoriler</option>
           <option value="CPU">CPU</option>
           <option value="GPU">GPU</option>
           <option value="Genel">Genel</option>
         </select>
+        {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
         <input
+          key={get('search')}
+          name="search"
+          defaultValue={get('search')}
           placeholder="Yazılım ara..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
         />
-      </div>
+        <button type="submit" className="btn">Ara</button>
+        {filtered && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => set({ category: '', search: '' })}
+          >
+            Filtreyi temizle
+          </button>
+        )}
+        <select
+          aria-label="Sayfa başına kayıt"
+          value={pageSize}
+          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+        >
+          {[10, 20, 50, 100].map((n) => (
+            <option key={n} value={n}>{n} / sayfa</option>
+          ))}
+        </select>
+      </form>
 
       {loading ? (
         <p>Yükleniyor...</p>
-      ) : visible.length === 0 ? (
-        <p>Gösterilecek yazılım yok.</p>
+      ) : outOfRange ? (
+        <p>
+          Bu sayfada kayıt yok.{' '}
+          <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
+        </p>
+      ) : list.length === 0 ? (
+        <p>{filtered ? 'Filtreye uyan yazılım yok.' : 'Henüz yazılım yok.'}</p>
       ) : (
+        <>
         <table>
           <thead>
             <tr>
-              <th>Ad</th>
-              <th>Kategori</th>
+              <SortableTh label="Ad" field="name" {...sortProps} />
+              <SortableTh label="Kategori" field="category" {...sortProps} />
               <th>Skor birimi</th>
               <th>Ekleyen</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {visible.map((s) => (
+            {list.map((s) => (
               <tr key={s.id}>
                 <td>{s.name}</td>
                 <td>{s.category}</td>
@@ -146,6 +188,13 @@ export default function Software() {
             ))}
           </tbody>
         </table>
+        <Pagination
+          page={page}
+          count={count}
+          pageSize={pageSize}
+          onChange={(p) => set({ page: p })}
+        />
+        </>
       )}
     </div>
   )
