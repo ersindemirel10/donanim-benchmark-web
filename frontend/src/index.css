@@ -688,3 +688,153 @@ button[type='submit'].danger {
   opacity: 0.5;
   cursor: default;
 }
+
+/* Yönetim özeti */
+.admin-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card strong {
+  font-size: 2em;
+  line-height: 1.1;
+  color: #1f2937;
+}
+
+.stat-card span {
+  color: #374151;
+  font-weight: 600;
+}
+
+.stat-card small {
+  color: #6b7280;
+}
+
+.seg {
+  display: flex;
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.seg-cpu {
+  background: #2563eb;
+}
+
+.seg-gpu {
+  background: #0d9488;
+}
+
+.seg-ram {
+  background: #d97706;
+}
+
+.admin-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.admin-columns .card h3,
+.admin-stats > .card h3 {
+  margin: 0 0 12px;
+}
+
+.meter-value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.meter-value strong {
+  font-size: 1.8em;
+  color: #991b1b;
+}
+
+.meter-value span {
+  color: #6b7280;
+}
+
+.meter {
+  height: 12px;
+  background: #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: #dc2626;
+}
+
+.rank-list,
+.recent-users {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rank-list li {
+  display: grid;
+  grid-template-columns: minmax(90px, 40%) 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.rank-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-bar {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rank-bar span {
+  display: block;
+  height: 100%;
+  background: #2563eb;
+}
+
+.rank-count {
+  text-align: right;
+  font-weight: 600;
+}
+
+.recent-users li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.recent-users li:last-child {
+  border-bottom: none;
+}

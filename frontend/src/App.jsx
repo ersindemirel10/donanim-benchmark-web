@@ -9,6 +9,7 @@ import BuildDetail from './pages/BuildDetail.jsx'
 import Components from './pages/Components.jsx'
 import Software from './pages/Software.jsx'
 import Account from './pages/Account.jsx'
+import Admin from './pages/Admin.jsx'
 
 function NotFound() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
         <NavLink to="/components">Parçalar</NavLink>
         <NavLink to="/software">Yazılımlar</NavLink>
         {user && <NavLink to="/builds">Sistemlerim</NavLink>}
+        {user?.is_staff && <NavLink to="/admin">Yönetim</NavLink>}
         <span className="spacer" />
         {user ? (
           <>
@@ -73,6 +75,7 @@ export default function App() {
             <Route path="/builds" element={<Builds />} />
             <Route path="/builds/:id" element={<BuildDetail />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />
