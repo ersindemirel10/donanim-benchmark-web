@@ -44,6 +44,8 @@ Sunucu açılınca Swagger sayfası: http://127.0.0.1:8000/api/docs/
 
 Not: `activate` komutundan sonra satırın başında `(venv)` yazmalı.
 
+**Demo verisi (isteğe bağlı):** Sayfalama ve filtrelemeyi bol veriyle görmek için `python manage.py seed_demo` çalıştır (varsayılan 1000 parça, ana demo sisteminde 300 test, 25 küçük sistem; `--components` ve `--runs` ile değişir). Veri `demo` kullanıcısına aittir (şifre `demo12345`), diğer kullanıcıların verisine dokunmaz. Silip yeniden üretmek için `--reset`, onay sorulmasın diye `--yes` eklenir.
+
 ### Frontend
 
 Backend açıkken ayrı bir terminalde (Node.js gerekli):
