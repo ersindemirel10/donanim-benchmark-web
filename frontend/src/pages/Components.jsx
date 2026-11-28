@@ -178,8 +178,8 @@ export default function Components() {
                 <td>{c.max_temp_c ?? '-'}</td>
                 <td>{c.memory_gb ?? '-'}</td>
                 <td className="row-actions">
-                  {/* Düzenle/Sil sadece parçayı ekleyen kullanıcıya görünür */}
-                  {user && c.created_by === user.id && (
+                  {/* Düzenle/Sil parçayı ekleyen kullanıcıya ve yöneticiye görünür */}
+                  {user && (user.is_staff || c.created_by === user.id) && (
                     <>
                       <button className="small" onClick={() => setFormOpen(c)}>
                         Düzenle

@@ -92,8 +92,10 @@ export default function Software() {
       </div>
 
       <p className="hint">
-        Test sonuçları bu listeden seçilen yazılıma bağlanır. Hazır kayıtlar ve başkalarının
-        eklediği kayıtlar değiştirilemez.
+        Test sonuçları bu listeden seçilen yazılıma bağlanır.{' '}
+        {user?.is_staff
+          ? 'Yönetici olarak tüm kayıtları değiştirebilirsin.'
+          : 'Hazır kayıtlar ve başkalarının eklediği kayıtlar değiştirilemez.'}
         {!user && ' Yazılım eklemek için giriş yapmalısın.'}
       </p>
       {error && <p className="error">{error}</p>}
@@ -172,8 +174,8 @@ export default function Software() {
                 <td>{s.score_unit || '-'}</td>
                 <td>{ownerText(s)}</td>
                 <td className="row-actions">
-                  {/* Düzenle/Sil sadece yazılımı ekleyen kullanıcıya görünür */}
-                  {user && s.created_by === user.id && (
+                  {/* Düzenle/Sil yazılımı ekleyen kullanıcıya ve yöneticiye görünür */}
+                  {user && (user.is_staff || s.created_by === user.id) && (
                     <>
                       <button className="small" onClick={() => setFormOpen(s)}>
                         Düzenle
