@@ -838,3 +838,25 @@ button[type='submit'].danger {
 .recent-users li:last-child {
   border-bottom: none;
 }
+
+/* Yönetim > Kullanıcılar */
+.user-badge {
+  margin-left: 8px;
+}
+
+.badge.me {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+tr.inactive-row {
+  background: #f9fafb;
+  color: #6b7280;
+}
+
+.user-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0;
+}
