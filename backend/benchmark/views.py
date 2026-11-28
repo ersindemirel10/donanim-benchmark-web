@@ -283,7 +283,7 @@ class BuildListCreateView(generics.ListCreateAPIView):
         # Swagger şemayı oluştururken giriş yapılmış kullanıcı yoktur
         if getattr(self, 'swagger_fake_view', False):
             return SystemBuild.objects.none()
-        qs = SystemBuild.objects.filter(owner=self.request.user)
+        qs = SystemBuild.objects.filter(owner=self.request.user).prefetch_related('components')
         qs = filtering.choice(qs, self.request, 'form_factor', SystemBuild.FormFactor.values)
         qs = filtering.search(qs, self.request, ['name', 'description'])
         return filtering.order(qs, self.request, BUILD_ORDER_FIELDS, ['id'])
@@ -296,7 +296,7 @@ class BuildListCreateView(generics.ListCreateAPIView):
 class BuildDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Tek sistem. Sadece sahibi görebilir, değiştirebilir, silebilir (başkası: 403)."""
 
-    queryset = SystemBuild.objects.all()
+    queryset = SystemBuild.objects.prefetch_related('components')
     serializer_class = BuildSerializer
     permission_classes = [permissions.IsAuthenticated, IsBuildOwner]
 

@@ -80,10 +80,16 @@ class BuildSerializer(serializers.ModelSerializer):
     components = serializers.PrimaryKeyRelatedField(
         many=True, queryset=Component.objects.all(), required=False
     )
+    # Okuma için parçaların tam bilgisi. Frontend, sistemin parçalarını göstermek için
+    # tüm parça kataloğunu çekmek zorunda kalmaz (katalog büyük ve sayfalı).
+    component_details = ComponentSerializer(source='components', many=True, read_only=True)
 
     class Meta:
         model = SystemBuild
-        fields = ['id', 'name', 'form_factor', 'description', 'owner', 'components', 'created_at']
+        fields = [
+            'id', 'name', 'form_factor', 'description', 'owner',
+            'components', 'component_details', 'created_at',
+        ]
         read_only_fields = ['id', 'owner', 'created_at']  # owner giriş yapan kullanıcıdan alınır
 
 

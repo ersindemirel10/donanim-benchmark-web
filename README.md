@@ -111,7 +111,7 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 | Metot | Adres | Açıklama |
 |-------|-------|----------|
 | GET, POST | `/builds/` | Kendi sistemlerini listele / ekle |
-| GET, PUT, PATCH, DELETE | `/builds/{id}/` | Tek sistem |
+| GET, PUT, PATCH, DELETE | `/builds/{id}/` | Tek sistem. Cevapta `components` (parça id'leri, yazılırken de bu kullanılır) ve salt okunur `component_details` (parçaların tam bilgisi) bulunur |
 | GET | `/builds/{id}/compare/?software={id}` | Seçilen yazılım için ayar profillerini kıyasla (`software` zorunlu) |
 
 **Ayar profilleri ve test sonuçları** (sistemin sahibine açık)
