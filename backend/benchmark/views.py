@@ -198,24 +198,39 @@ class ComponentListCreateView(generics.ListCreateAPIView):
         serializer.save(created_by=self.request.user)
 
 
+COMPONENT_UPDATE_RESPONSES = {
+    200: ComponentSerializer,
+    400: OpenApiResponse(description='Doğrulama hatası'),
+    403: OpenApiResponse(description='Parçayı sadece ekleyen kullanıcı veya yönetici düzenleyebilir'),
+    404: OpenApiResponse(description='Parça bulunamadı'),
+    409: OpenApiResponse(
+        description='Parça bir sistemde kullanılıyor, türü ve max sıcaklığı değiştirilemez'
+    ),
+}
+
+
+# Hata kodları HTTP metodlarına (put/patch/delete) yazılır; drf-spectacular şemayı oradan okur
 @extend_schema(tags=['Components'])
+@extend_schema_view(
+    put=extend_schema(summary='Parçayı güncelle (tam)', responses=COMPONENT_UPDATE_RESPONSES),
+    patch=extend_schema(summary='Parçayı güncelle (kısmi)', responses=COMPONENT_UPDATE_RESPONSES),
+    delete=extend_schema(
+        summary='Parçayı sil',
+        responses={
+            204: None,
+            403: OpenApiResponse(description='Parçayı sadece ekleyen kullanıcı veya yönetici silebilir'),
+            404: OpenApiResponse(description='Parça bulunamadı'),
+            409: OpenApiResponse(description='Parça bir veya daha fazla sistemde kullanılıyor'),
+        },
+    ),
+)
 class ComponentDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """GET: tek parça. PUT/PATCH/DELETE: sadece parçayı ekleyen kullanıcı."""
+    """GET: tek parça. PUT/PATCH/DELETE: parçayı ekleyen kullanıcı veya yönetici."""
 
     queryset = Component.objects.all()
     serializer_class = ComponentSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsCreatorOrReadOnly]
 
-    @extend_schema(
-        responses={
-            200: ComponentSerializer,
-            400: OpenApiResponse(description='Doğrulama hatası'),
-            403: OpenApiResponse(description='Parçayı sadece ekleyen kullanıcı düzenleyebilir'),
-            409: OpenApiResponse(
-                description='Parça bir sistemde kullanılıyor, türü ve max sıcaklığı değiştirilemez'
-            ),
-        }
-    )
     def update(self, request, *args, **kwargs):
         # Sıra: 404 / 403 (get_object), 400 (doğrulama), en son 409
         partial = kwargs.pop('partial', False)
@@ -236,13 +251,6 @@ class ComponentDetailView(generics.RetrieveUpdateDestroyAPIView):
         self.perform_update(serializer)
         return Response(serializer.data)
 
-    @extend_schema(
-        responses={
-            204: None,
-            403: OpenApiResponse(description='Parçayı sadece ekleyen kullanıcı silebilir'),
-            409: OpenApiResponse(description='Parça bir veya daha fazla sistemde kullanılıyor'),
-        }
-    )
     def destroy(self, request, *args, **kwargs):
         # get_object() önce 404 / 403 kontrollerini yapar, 409 en son gelir
         component = self.get_object()
@@ -443,21 +451,35 @@ class SoftwareListCreateView(generics.ListCreateAPIView):
         serializer.save(created_by=self.request.user)
 
 
+SOFTWARE_UPDATE_RESPONSES = {
+    200: SoftwareSerializer,
+    400: OpenApiResponse(description='Doğrulama hatası'),
+    403: OpenApiResponse(description='Yazılımı sadece ekleyen kullanıcı veya yönetici düzenleyebilir'),
+    404: OpenApiResponse(description='Yazılım bulunamadı'),
+}
+
+
 @extend_schema(tags=['Software'])
+@extend_schema_view(
+    put=extend_schema(summary='Yazılımı güncelle (tam)', responses=SOFTWARE_UPDATE_RESPONSES),
+    patch=extend_schema(summary='Yazılımı güncelle (kısmi)', responses=SOFTWARE_UPDATE_RESPONSES),
+    delete=extend_schema(
+        summary='Yazılımı sil',
+        responses={
+            204: None,
+            403: OpenApiResponse(description='Yazılımı sadece ekleyen kullanıcı veya yönetici silebilir'),
+            404: OpenApiResponse(description='Yazılım bulunamadı'),
+            409: OpenApiResponse(description='Yazılım bir veya daha fazla test sonucunda kullanılıyor'),
+        },
+    ),
+)
 class SoftwareDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """GET: tek yazılım. PUT/PATCH/DELETE: sadece yazılımı ekleyen kullanıcı."""
+    """GET: tek yazılım. PUT/PATCH/DELETE: yazılımı ekleyen kullanıcı veya yönetici."""
 
     queryset = BenchmarkSoftware.objects.all()
     serializer_class = SoftwareSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsCreatorOrReadOnly]
 
-    @extend_schema(
-        responses={
-            204: None,
-            403: OpenApiResponse(description='Yazılımı sadece ekleyen kullanıcı silebilir'),
-            409: OpenApiResponse(description='Yazılım bir veya daha fazla test sonucunda kullanılıyor'),
-        }
-    )
     def destroy(self, request, *args, **kwargs):
         # get_object() önce 404 / 403 kontrollerini yapar, 409 en son gelir
         software = self.get_object()

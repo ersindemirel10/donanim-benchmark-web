@@ -63,8 +63,8 @@ Backend CORS ayarı sadece `localhost:5173` ve `127.0.0.1:5173` için açık, o 
 **Arayüzde yapılanlar**
 - Kayıt, giriş, çıkış. Token'lar tarayıcıda (`localStorage`) saklanır, sayfa yenilenince oturum devam eder. Access token (10 dk) dolunca refresh token ile otomatik yenilenir; o da geçersizse oturum kapanır.
 - Hesabım (sağ üstte kullanıcı adına tıklayınca): kullanıcı adı/e-posta güncelleme, şifre değiştirme, hesabı silme (şifre ister).
-- Parçalar: Parça eklerken marka popüler markalardan seçilir (CPU: Intel/AMD, GPU: NVIDIA/AMD/Intel, RAM: Corsair/G.Skill/Kingston/Crucial; listede yoksa "Diğer"). Herkes görebilir, giriş yapan ekleyebilir, düzenle/sil sadece parçayı ekleyen kullanıcıya görünür.
-- Yazılımlar: benchmark yazılımı listesi; test eklerken yazılım bu listeden seçilir. Düzenle/sil sadece ekleyen kullanıcıya görünür, hazır kayıtlar değiştirilemez.
+- Parçalar: Parça eklerken marka popüler markalardan seçilir (CPU: Intel/AMD, GPU: NVIDIA/AMD/Intel, RAM: Corsair/G.Skill/Kingston/Crucial; listede yoksa "Diğer"). Herkes görebilir, giriş yapan ekleyebilir, düzenle/sil sadece parçayı ekleyen kullanıcıya ve yöneticiye görünür.
+- Yazılımlar: benchmark yazılımı listesi; test eklerken yazılım bu listeden seçilir. Düzenle/sil sadece ekleyen kullanıcıya ve yöneticiye görünür, hazır (sahipsiz) kayıtları sadece yönetici değiştirebilir.
 - Parça formu türe göre değişir: örneğin RAM için çekirdek/TDP/sıcaklık sorulmaz, bellek türü (DDR4/DDR5), hız, bellek ve CL sorulur. RAM'in model adı bu özelliklerden otomatik oluşturulur (örn. `DDR5-6000 CL30 16GB`).
 - Sistemler: liste, ekleme (parça seçerek), detay, düzenleme, silme.
 - Sistem detayında sekmeler: Genel, Profiller, Testler, Kıyas. Kıyas sekmesinde önce yazılım seçilir (varsayılan: sistemin en çok test ettiği yazılım).
@@ -92,16 +92,16 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 | POST | `/auth/register/` | Kayıt | Hayır |
 | POST | `/auth/login/` | Giriş, JWT token verir | Hayır |
 | POST | `/auth/refresh/` | Access token yeniler (refresh token'ın sahibi silinmişse `401`) | Hayır |
-| GET, PUT, PATCH, DELETE | `/auth/me/` | Kendi hesabın: bilgileri gör, kullanıcı adı/e-posta güncelle, hesabı sil (gövdede `password` ister) | Evet |
+| GET, PUT, PATCH, DELETE | `/auth/me/` | Kendi hesabın (cevapta `is_staff` de var): bilgileri gör, kullanıcı adı/e-posta güncelle, hesabı sil (gövdede `password` ister) | Evet |
 | POST | `/auth/change-password/` | Şifre değiştir (`old_password`, `new_password`) | Evet |
 
-**Parçalar** (herkese açık katalog, değiştirme/silme sadece ekleyen kullanıcı)
+**Parçalar** (herkese açık katalog, değiştirme/silme ekleyen kullanıcı veya yönetici)
 | Metot | Adres | Giriş |
 |-------|-------|-------|
 | GET, POST | `/components/` | GET hayır, POST evet |
 | GET, PUT, PATCH, DELETE | `/components/{id}/` | GET hayır, diğerleri evet |
 
-**Benchmark yazılımları** (herkese açık katalog, değiştirme/silme sadece ekleyen kullanıcı; hazır kayıtlar değiştirilemez)
+**Benchmark yazılımları** (herkese açık katalog, değiştirme/silme ekleyen kullanıcı veya yönetici; hazır (sahipsiz) kayıtları sadece yönetici değiştirebilir)
 | Metot | Adres | Giriş |
 |-------|-------|-------|
 | GET, POST | `/software/` | GET hayır, POST evet |
@@ -151,7 +151,7 @@ Dönen durum kodları: `200`, `201`, `204`, `400` (doğrulama hatası), `401` (g
 - **Parça türüne göre alanlar:** CPU için baz saat, TDP ve max sıcaklık zorunlu (boost saat ve çekirdek sayısı isteğe bağlı), GPU için TDP, VRAM ve max sıcaklık zorunlu (saatler isteğe bağlı, çekirdek alanı yok). Max sıcaklık zorunludur çünkü throttle tespiti buna dayanır. Saatler girilirse boost, baz saatten küçük olamaz. RAM için hız, kapasite (GB), bellek türü ve CL zorunlu; RAM'de çekirdek, boost, TDP ve max sıcaklık boş olmalı. CPU'da bellek alanları, GPU'da çekirdek, bellek türü ve CL boş olmalı. PUT'ta gönderilmeyen alanlar kayıttaki eski değerinde kalır; arayüz tüm alanları gönderir, Swagger'dan tür değiştirirken ilgisiz alanlar açıkça `null` verilmelidir. Sayısal alanlar en az 1.
 - **Kullanımdaki parça:** Bir sistemde kullanılan parçanın türü ve `max_temp_c` değeri değiştirilemez (`409`), çünkü throttle tespiti buna dayanır. Diğer alanlar değişebilir.
 - **Silme:** Bir sistemde kullanılan parça silinemez (`409`). Bir test sonucunda kullanılan benchmark yazılımı da silinemez (`409`). Hesap silinirse kullanıcının sistemleri, profilleri ve test sonuçları silinir; parçaları ve eklediği yazılımlar katalogda sahipsiz kalır. Sistem silinirse profilleri ve test sonuçları da silinir. Profil silinirse testleri kalır, profilsiz görünür.
-- **Sahiplik:** Parçayı sadece ekleyen, sistemi/profili/test sonucunu sadece sistemin sahibi değiştirebilir.
+- **Sahiplik:** Parçayı ekleyen kullanıcı veya yönetici (`is_staff`), sistemi/profili/test sonucunu sadece sistemin sahibi değiştirebilir.
 
 ## Bilinen sınırlamalar
 

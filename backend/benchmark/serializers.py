@@ -189,7 +189,11 @@ class MeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email']
+        fields = ['id', 'username', 'email', 'is_staff']
+        read_only_fields = ['is_staff']
+        extra_kwargs = {
+            'is_staff': {'label': 'Yönetici', 'help_text': 'Yönetici yetkisi (tüm parça ve yazılımları yönetebilir).'}
+        }
 
 
 class MeUpdateSerializer(serializers.ModelSerializer):
@@ -197,9 +201,12 @@ class MeUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email']
-        read_only_fields = ['id']
-        extra_kwargs = {'email': {'required': True, 'allow_blank': False}}
+        fields = ['id', 'username', 'email', 'is_staff']
+        read_only_fields = ['id', 'is_staff']
+        extra_kwargs = {
+            'email': {'required': True, 'allow_blank': False},
+            'is_staff': {'label': 'Yönetici', 'help_text': 'Yönetici yetkisi (tüm parça ve yazılımları yönetebilir).'},
+        }
 
 
 class ChangePasswordSerializer(serializers.Serializer):
