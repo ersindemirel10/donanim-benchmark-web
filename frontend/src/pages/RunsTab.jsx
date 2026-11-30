@@ -107,7 +107,7 @@ export default function RunsTab({ buildId }) {
   }
 
   const profileName = (id) => profiles.find((p) => p.id === id)?.name ?? '-'
-  const show = (v) => (v === null || v === undefined ? '-' : v)
+  const show = (v) => (v === null || v === undefined ? <span className="dim">-</span> : v)
 
   const filtered = Boolean(get('software') || get('profile') || get('throttled'))
   const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
@@ -219,9 +219,9 @@ export default function RunsTab({ buildId }) {
             <tr>
               <SortableTh label="Tarih" field="created_at" {...sortProps} />
               <th>Yazılım</th>
-              <SortableTh label="Skor" field="score" {...sortProps} />
-              <SortableTh label="CPU °C" field="max_cpu_temp_c" {...sortProps} />
-              <SortableTh label="GPU °C" field="max_gpu_temp_c" {...sortProps} />
+              <SortableTh label="Skor" field="score" className="num" {...sortProps} />
+              <SortableTh label="CPU °C" field="max_cpu_temp_c" className="num" {...sortProps} />
+              <SortableTh label="GPU °C" field="max_gpu_temp_c" className="num" {...sortProps} />
               <th>Profil</th>
               <th>Durum</th>
               <th>Not</th>
@@ -233,12 +233,12 @@ export default function RunsTab({ buildId }) {
               <tr key={r.id} className={r.throttled ? 'throttled-row' : ''}>
                 <td>{new Date(r.created_at).toLocaleString('tr-TR')}</td>
                 <td>{r.software_name}</td>
-                <td>
-                  {r.score} {r.score_unit}
+                <td className="num">
+                  <strong>{r.score}</strong> <span className="dim">{r.score_unit}</span>
                 </td>
-                <td>{show(r.max_cpu_temp_c)}</td>
-                <td>{show(r.max_gpu_temp_c)}</td>
-                <td>{r.profile ? profileName(r.profile) : '-'}</td>
+                <td className="num temp">{show(r.max_cpu_temp_c)}</td>
+                <td className="num temp">{show(r.max_gpu_temp_c)}</td>
+                <td>{r.profile ? profileName(r.profile) : <span className="dim">-</span>}</td>
                 <td>
                   {r.throttled ? (
                     <>
@@ -249,7 +249,7 @@ export default function RunsTab({ buildId }) {
                     <span className="badge ok">Normal</span>
                   )}
                 </td>
-                <td>{r.notes || '-'}</td>
+                <td>{r.notes || <span className="dim">-</span>}</td>
                 <td className="row-actions">
                   <button className="small" onClick={() => startNoteEdit(r)}>
                     Notu düzenle

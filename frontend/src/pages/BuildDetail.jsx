@@ -1,10 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
+import TypeBadge from '../TypeBadge.jsx'
 import BuildForm from './BuildForm.jsx'
 import ProfilesTab from './ProfilesTab.jsx'
 import RunsTab from './RunsTab.jsx'
 import CompareTab from './CompareTab.jsx'
+
+// Parça kartındaki kısa özellik etiketleri (türe göre, dolu olanlar)
+function specChips(c) {
+  const chips = []
+  if (c.type === 'RAM') {
+    if (c.memory_gb != null) chips.push(`${c.memory_gb} GB`)
+    if (c.memory_type) chips.push(c.memory_type)
+    if (c.base_clock_mhz != null) chips.push(`${c.base_clock_mhz} MHz`)
+    if (c.cas_latency != null) chips.push(`CL${c.cas_latency}`)
+    return chips
+  }
+  if (c.type === 'GPU' && c.memory_gb != null) chips.push(`${c.memory_gb} GB VRAM`)
+  if (c.cores != null) chips.push(`${c.cores} çekirdek`)
+  if (c.base_clock_mhz != null) {
+    chips.push(c.boost_clock_mhz != null ? `${c.base_clock_mhz} / ${c.boost_clock_mhz} MHz` : `${c.base_clock_mhz} MHz`)
+  }
+  if (c.tdp_w != null) chips.push(`${c.tdp_w} W`)
+  if (c.max_temp_c != null) chips.push(`maks. ${c.max_temp_c} °C`)
+  return chips
+}
 
 export default function BuildDetail() {
   const { id } = useParams() // adresteki /builds/:id kısmı
@@ -76,7 +97,9 @@ export default function BuildDetail() {
       </p>
 
       <div className="page-header">
-        <h2>{build.name}</h2>
+        <h2>
+          {build.name} <span className="badge ff">{build.form_factor}</span>
+        </h2>
         {!editing && (
           <div className="actions">
             <button
@@ -120,22 +143,24 @@ export default function BuildDetail() {
       {tab === 'general' && (editing ? (
         <BuildForm build={build} onSaved={handleSaved} onCancel={() => setEditing(false)} />
       ) : (
-        <div className="card">
-          <p>
-            <strong>Tür:</strong> {build.form_factor}
-          </p>
-          <p>
-            <strong>Açıklama:</strong> {build.description || '-'}
-          </p>
-          <h4>Parçalar</h4>
+        <div>
+          {build.description && <p className="build-description">{build.description}</p>}
           {sortedComponents.length === 0 ? (
-            <p className="hint">Bu sisteme henüz parça eklenmemiş.</p>
+            <p className="empty">Bu sisteme henüz parça eklenmemiş. "Düzenle" ile ekleyebilirsin.</p>
           ) : (
-            <ul>
+            <div className="part-grid">
               {sortedComponents.map((c) => (
-                <li key={c.id}>{`${c.type}: ${c.brand} ${c.name}`}</li>
+                <article key={c.id} className="part-card">
+                  <TypeBadge type={c.type} />
+                  <h3>{c.brand} {c.name}</h3>
+                  <p className="chips">
+                    {specChips(c).map((chip) => (
+                      <span key={chip} className="chip">{chip}</span>
+                    ))}
+                  </p>
+                </article>
               ))}
-            </ul>
+            </div>
           )}
         </div>
       ))}
