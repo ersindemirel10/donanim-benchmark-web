@@ -4,14 +4,25 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import Pagination from '../Pagination.jsx'
 import SortableTh from '../SortableTh.jsx'
 import { useListQuery } from '../useListQuery.js'
+import TypeBadge, { Dim } from '../TypeBadge.jsx'
 import ComponentForm from './ComponentForm.jsx'
 
-// Saat sütunu: CPU/GPU için "temel / boost", RAM için sadece hız, boşsa "-"
+// Saat sütunu: CPU/GPU için "temel / boost", RAM için sadece hız, boşsa soluk "-"
 function clockText(c) {
-  if (c.base_clock_mhz == null && c.boost_clock_mhz == null) return '-'
+  if (c.base_clock_mhz == null && c.boost_clock_mhz == null) return <Dim />
   if (c.boost_clock_mhz == null) return c.base_clock_mhz
   if (c.base_clock_mhz == null) return c.boost_clock_mhz
   return `${c.base_clock_mhz} / ${c.boost_clock_mhz}`
+}
+
+// Sayısal sütunlarda boş değer soluk "-" olur
+const num = (v) => (v == null ? <Dim /> : v)
+
+// RAM için model adının altına bellek türü ve CL değeri küçük yazılır
+function ramDetail(c) {
+  if (c.type !== 'RAM') return null
+  const parts = [c.memory_type, c.cas_latency != null ? `CL${c.cas_latency}` : null].filter(Boolean)
+  return parts.length ? <small className="sub">{parts.join(', ')}</small> : null
 }
 
 export default function Components() {
@@ -158,25 +169,28 @@ export default function Components() {
               <SortableTh label="Tür" field="type" {...sortProps} />
               <SortableTh label="Marka" field="brand" {...sortProps} />
               <SortableTh label="Model" field="name" {...sortProps} />
-              <SortableTh label="Çekirdek" field="cores" {...sortProps} />
-              <SortableTh label="Saat (MHz)" field="base_clock_mhz" {...sortProps} />
-              <SortableTh label="TDP (W)" field="tdp_w" {...sortProps} />
-              <SortableTh label="Maks. °C" field="max_temp_c" {...sortProps} />
-              <SortableTh label="Bellek (GB)" field="memory_gb" {...sortProps} />
+              <SortableTh label="Çekirdek" field="cores" className="num" {...sortProps} />
+              <SortableTh label="Saat (MHz)" field="base_clock_mhz" className="num" {...sortProps} />
+              <SortableTh label="TDP (W)" field="tdp_w" className="num" {...sortProps} />
+              <SortableTh label="Maks. °C" field="max_temp_c" className="num" {...sortProps} />
+              <SortableTh label="Bellek (GB)" field="memory_gb" className="num" {...sortProps} />
               <th></th>
             </tr>
           </thead>
           <tbody>
             {components.map((c) => (
               <tr key={c.id}>
-                <td>{c.type}</td>
+                <td><TypeBadge type={c.type} /></td>
                 <td>{c.brand}</td>
-                <td>{c.name}</td>
-                <td>{c.cores ?? '-'}</td>
-                <td>{clockText(c)}</td>
-                <td>{c.tdp_w ?? '-'}</td>
-                <td>{c.max_temp_c ?? '-'}</td>
-                <td>{c.memory_gb ?? '-'}</td>
+                <td>
+                  {c.name}
+                  {ramDetail(c)}
+                </td>
+                <td className="num">{num(c.cores)}</td>
+                <td className="num">{clockText(c)}</td>
+                <td className="num">{num(c.tdp_w)}</td>
+                <td className="num">{num(c.max_temp_c)}</td>
+                <td className="num">{num(c.memory_gb)}</td>
                 <td className="row-actions">
                   {/* Düzenle/Sil parçayı ekleyen kullanıcıya ve yöneticiye görünür */}
                   {user && (user.is_staff || c.created_by === user.id) && (

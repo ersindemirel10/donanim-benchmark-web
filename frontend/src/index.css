@@ -954,3 +954,41 @@ tr.inactive-row {
   gap: 8px 24px;
   margin: 8px 0;
 }
+
+/* Parça türü ve yazılım kategorisi rozetleri (Yönetim özetindeki renklerle aynı) */
+.badge.type-cpu {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge.type-gpu {
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+.badge.type-ram {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.type-genel {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+/* Sayısal sütunlar sağa hizalı */
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  color: #9ca3af;
+}
+
+.sub {
+  display: block;
+  color: #6b7280;
+  font-size: 0.8em;
+}

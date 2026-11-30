@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import Pagination from '../Pagination.jsx'
 import SortableTh from '../SortableTh.jsx'
 import { useListQuery } from '../useListQuery.js'
+import TypeBadge, { Dim } from '../TypeBadge.jsx'
 import SoftwareForm from './SoftwareForm.jsx'
 
 export default function Software() {
@@ -75,9 +76,10 @@ export default function Software() {
   const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
 
   // Kaydı kimin eklediği: hazır kayıtların sahibi yoktur
-  function ownerText(item) {
-    if (item.created_by === null) return 'Hazır kayıt'
-    return user && item.created_by === user.id ? 'Sen' : 'Başka kullanıcı'
+  function ownerLabel(item) {
+    if (item.created_by === null) return <span className="dim">Hazır kayıt</span>
+    if (user && item.created_by === user.id) return <span className="badge me">Sen</span>
+    return <span className="dim">Başka kullanıcı</span>
   }
 
   return (
@@ -92,11 +94,11 @@ export default function Software() {
       </div>
 
       <p className="hint">
-        Test sonuçları bu listeden seçilen yazılıma bağlanır.{' '}
-        {user?.is_staff
-          ? 'Yönetici olarak tüm kayıtları değiştirebilirsin.'
-          : 'Hazır kayıtlar ve başkalarının eklediği kayıtlar değiştirilemez.'}
-        {!user && ' Yazılım eklemek için giriş yapmalısın.'}
+        {!user
+          ? 'Yazılım eklemek için giriş yapmalısın.'
+          : user.is_staff
+            ? 'Yönetici olarak tüm kayıtları değiştirebilirsin.'
+            : 'Sadece kendi eklediğin yazılımları değiştirebilirsin.'}
       </p>
       {error && <p className="error">{error}</p>}
       {success && <p className="success">{success}</p>}
@@ -170,9 +172,9 @@ export default function Software() {
             {list.map((s) => (
               <tr key={s.id}>
                 <td>{s.name}</td>
-                <td>{s.category}</td>
-                <td>{s.score_unit || '-'}</td>
-                <td>{ownerText(s)}</td>
+                <td><TypeBadge type={s.category} /></td>
+                <td>{s.score_unit || <Dim />}</td>
+                <td>{ownerLabel(s)}</td>
                 <td className="row-actions">
                   {/* Düzenle/Sil yazılımı ekleyen kullanıcıya ve yöneticiye görünür */}
                   {user && (user.is_staff || s.created_by === user.id) && (
