@@ -46,15 +46,24 @@ h2 {
 
 .navbar a.active {
   color: #fff;
-  border-bottom-color: #60a5fa;
+  border-bottom-color: #f97316;
 }
 
 .navbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: none;
   color: #fff;
   font-weight: 700;
   font-size: 1.05em;
   letter-spacing: -0.01em;
   margin-right: 12px;
+}
+
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+  outline-color: #fff;
 }
 
 .navbar .spacer {

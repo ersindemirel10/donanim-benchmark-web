@@ -11,6 +11,18 @@ import Software from './pages/Software.jsx'
 import Account from './pages/Account.jsx'
 import Admin from './pages/Admin.jsx'
 
+// Marka simgesi: termometre (konu: termal benchmark). Favicon ile aynı çizim.
+function Logo() {
+  return (
+    <svg className="logo" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+      <rect x="13.5" y="5" width="5" height="16" rx="2.5" fill="#f9fafb" />
+      <circle cx="16" cy="23" r="5" fill="#f9fafb" />
+      <rect x="15" y="12" width="2" height="11" rx="1" fill="#f97316" />
+      <circle cx="16" cy="23" r="3" fill="#f97316" />
+    </svg>
+  )
+}
+
 function NotFound() {
   return (
     <div>
@@ -34,7 +46,10 @@ export default function App() {
   return (
     <>
       <nav className="navbar">
-        <span className="brand">Donanım Benchmark</span>
+        <Link to="/" className="brand">
+          <Logo />
+          Donanım Benchmark
+        </Link>
         <NavLink to="/" end>Ana Sayfa</NavLink>
         <NavLink to="/components">Parçalar</NavLink>
         <NavLink to="/software">Yazılımlar</NavLink>
