@@ -36,7 +36,7 @@ export default function UserForm({ target, isSelf, onSaved, onCancel }) {
   return (
     <form className="card" ref={formRef} onSubmit={handleSubmit}>
       <h3>Kullanıcıyı Düzenle</h3>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <div className="grid">
         <label>

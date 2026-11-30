@@ -68,7 +68,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <section className="home-hero">
         <div className="home-intro">

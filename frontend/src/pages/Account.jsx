@@ -83,8 +83,8 @@ export default function Account() {
 
       <div className="card narrow">
         <h3>Bilgilerim</h3>
-        {infoSuccess && <p className="success">{infoSuccess}</p>}
-        {infoError && <p className="error">{infoError}</p>}
+        {infoSuccess && <p className="success" role="status">{infoSuccess}</p>}
+        {infoError && <p className="error" role="alert">{infoError}</p>}
         <form onSubmit={handleInfoSubmit}>
           <label>
             Kullanıcı adı
@@ -107,8 +107,8 @@ export default function Account() {
 
       <div className="card narrow">
         <h3>Şifre değiştir</h3>
-        {pwSuccess && <p className="success">{pwSuccess}</p>}
-        {pwError && <p className="error">{pwError}</p>}
+        {pwSuccess && <p className="success" role="status">{pwSuccess}</p>}
+        {pwError && <p className="error" role="alert">{pwError}</p>}
         <form onSubmit={handlePasswordSubmit}>
           <label>
             Eski şifre
@@ -140,7 +140,7 @@ export default function Account() {
           Sistemlerin, profillerin ve testlerin de silinir, parça ve yazılımların katalogda kalır.
           Geri alınamaz.
         </p>
-        {deleteError && <p className="error">{deleteError}</p>}
+        {deleteError && <p className="error" role="alert">{deleteError}</p>}
         <form onSubmit={handleDelete}>
           <label>
             Şifren

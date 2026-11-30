@@ -31,11 +31,21 @@ export default function Admin() {
         <h2>Yönetim</h2>
       </div>
 
-      <div className="tabs">
-        <button className={tab === 'stats' ? 'tab active' : 'tab'} onClick={() => setTab('stats')}>
+      <div className="tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={tab === 'stats'}
+          className={tab === 'stats' ? 'tab active' : 'tab'}
+          onClick={() => setTab('stats')}
+        >
           Özet
         </button>
-        <button className={tab === 'users' ? 'tab active' : 'tab'} onClick={() => setTab('users')}>
+        <button
+          role="tab"
+          aria-selected={tab === 'users'}
+          className={tab === 'users' ? 'tab active' : 'tab'}
+          onClick={() => setTab('users')}
+        >
           Kullanıcılar
         </button>
       </div>

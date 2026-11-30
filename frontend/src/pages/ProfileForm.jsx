@@ -59,7 +59,7 @@ export default function ProfileForm({ buildId, profile, onSaved, onCancel }) {
   return (
     <form className="card" ref={formRef} onSubmit={handleSubmit}>
       <h3>{profile ? 'Profili Düzenle' : 'Yeni Profil'}</h3>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <div className="grid">
         <label>

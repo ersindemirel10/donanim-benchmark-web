@@ -32,7 +32,7 @@ export default function Register() {
   return (
     <div className="card narrow auth-card">
       <h2>Kayıt Ol</h2>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <label>

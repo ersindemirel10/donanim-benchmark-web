@@ -47,19 +47,27 @@ export default function Components() {
   const reload = () => setReloadKey((k) => k + 1)
 
   useEffect(() => {
+    let ignore = false // bu istek eskidiyse (filtre değişti) cevabı yok say
     api
       .get(`/components/?${queryString}`)
       .then((data) => {
+        if (ignore) return
         setComponents(data.results)
         setCount(data.count)
         setOutOfRange(false)
         setError('')
       })
       .catch((err) => {
+        if (ignore) return
         if (err.status === 404) setOutOfRange(true)
         else setError(err.message)
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
   }, [queryString, reloadKey])
 
   function handleSaved(saved, wasEdit) {
@@ -105,8 +113,8 @@ export default function Components() {
       </div>
 
       {!user && <p className="hint">Parça eklemek için giriş yapmalısın.</p>}
-      {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="success" role="status">{success}</p>}
 
       {formOpen && (
         <ComponentForm

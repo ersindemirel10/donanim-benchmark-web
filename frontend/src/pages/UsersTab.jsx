@@ -29,19 +29,27 @@ export default function UsersTab() {
   const reload = () => setReloadKey((k) => k + 1)
 
   useEffect(() => {
+    let ignore = false // bu istek eskidiyse (filtre değişti) cevabı yok say
     api
       .get(`/admin/users/?${queryString}`)
       .then((data) => {
+        if (ignore) return
         setList(data.results)
         setCount(data.count)
         setOutOfRange(false)
         setLoadError('')
       })
       .catch((err) => {
+        if (ignore) return
         if (err.status === 404) setOutOfRange(true)
         else setLoadError(err.message)
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
   }, [queryString, reloadKey])
 
   function handleSaved(saved) {
@@ -103,13 +111,13 @@ export default function UsersTab() {
   return (
     <div>
       {loadError && (
-        <p className="error">
+        <p className="error" role="alert">
           {loadError}{' '}
           <button className="small" onClick={reload}>Tekrar dene</button>
         </p>
       )}
-      {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="success" role="status">{success}</p>}
 
       {editing && (
         <UserForm

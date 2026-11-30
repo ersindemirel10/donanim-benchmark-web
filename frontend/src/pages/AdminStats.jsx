@@ -22,7 +22,7 @@ export default function AdminStats() {
 
   if (error) {
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {error}{' '}
         <button className="small" onClick={() => setReloadKey((k) => k + 1)}>Tekrar dene</button>
       </p>

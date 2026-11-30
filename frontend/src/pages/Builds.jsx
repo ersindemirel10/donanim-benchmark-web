@@ -41,19 +41,27 @@ export default function Builds() {
   }, [])
 
   useEffect(() => {
+    let ignore = false // bu istek eskidiyse (filtre değişti) cevabı yok say
     api
       .get(`/builds/?${queryString}`)
       .then((data) => {
+        if (ignore) return
         setBuilds(data.results)
         setCount(data.count)
         setOutOfRange(false)
         setError('')
       })
       .catch((err) => {
+        if (ignore) return
         if (err.status === 404) setOutOfRange(true)
         else setError(err.message)
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
   }, [queryString, reloadKey])
 
   function handleSaved() {
@@ -98,8 +106,8 @@ export default function Builds() {
         )}
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="success" role="status">{success}</p>}
 
       {formOpen && <BuildForm onSaved={handleSaved} onCancel={() => setFormOpen(false)} />}
 

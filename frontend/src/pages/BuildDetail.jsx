@@ -78,7 +78,7 @@ export default function BuildDetail() {
   if (!build) {
     return (
       <div>
-        <p className="error">{error || 'Sistem bulunamadı.'}</p>
+        <p className="error" role="alert">{error || 'Sistem bulunamadı.'}</p>
         <Link to="/builds">Sistemlerime dön</Link>
       </div>
     )
@@ -118,20 +118,40 @@ export default function BuildDetail() {
         )}
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="success" role="status">{success}</p>}
 
-      <div className="tabs">
-        <button className={tab === 'general' ? 'tab active' : 'tab'} onClick={() => setTab('general')}>
+      <div className="tabs" role="tablist">
+        <button
+          role="tab"
+          aria-selected={tab === 'general'}
+          className={tab === 'general' ? 'tab active' : 'tab'}
+          onClick={() => setTab('general')}
+        >
           Genel
         </button>
-        <button className={tab === 'profiles' ? 'tab active' : 'tab'} onClick={() => setTab('profiles')}>
+        <button
+          role="tab"
+          aria-selected={tab === 'profiles'}
+          className={tab === 'profiles' ? 'tab active' : 'tab'}
+          onClick={() => setTab('profiles')}
+        >
           Profiller
         </button>
-        <button className={tab === 'runs' ? 'tab active' : 'tab'} onClick={() => setTab('runs')}>
+        <button
+          role="tab"
+          aria-selected={tab === 'runs'}
+          className={tab === 'runs' ? 'tab active' : 'tab'}
+          onClick={() => setTab('runs')}
+        >
           Testler
         </button>
-        <button className={tab === 'compare' ? 'tab active' : 'tab'} onClick={() => setTab('compare')}>
+        <button
+          role="tab"
+          aria-selected={tab === 'compare'}
+          className={tab === 'compare' ? 'tab active' : 'tab'}
+          onClick={() => setTab('compare')}
+        >
           Kıyas
         </button>
       </div>

@@ -42,19 +42,27 @@ export default function RunsTab({ buildId }) {
 
   // Testler: filtre, sıralama ve sayfaya göre sunucudan gelir
   useEffect(() => {
+    let ignore = false // bu istek eskidiyse (filtre değişti) cevabı yok say
     api
       .get(`/builds/${buildId}/runs/?${queryString}`)
       .then((data) => {
+        if (ignore) return
         setRuns(data.results)
         setCount(data.count)
         setOutOfRange(false)
         setError('')
       })
       .catch((err) => {
+        if (ignore) return
         if (err.status === 404 && page > 1) setOutOfRange(true)
         else setError(err.message)
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
     // page yalnızca 404'ün sayfa kaynaklı olup olmadığını ayırmak için okunur
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buildId, queryString, reloadKey])
@@ -123,8 +131,8 @@ export default function RunsTab({ buildId }) {
         )}
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {message && <p className={message.type}>{message.text}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {message && <p className={message.type} role="status">{message.text}</p>}
 
       {formOpen && (
         <RunForm

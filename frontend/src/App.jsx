@@ -56,7 +56,7 @@ export default function App() {
 
       <main className="container">
         {offline && (
-          <p className="warning">
+          <p className="warning" role="status">
             Sunucuya ulaşılamıyor. Oturum bilgin korunuyor.{' '}
             <button className="small" onClick={retry}>
               Tekrar dene

@@ -63,8 +63,8 @@ export default function ProfilesTab({ buildId }) {
         )}
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="success" role="status">{success}</p>}
 
       {formOpen && (
         <ProfileForm

@@ -6,6 +6,12 @@ export default function CompareTab({ buildId }) {
   const [selected, setSelected] = useState('') // kullanıcının seçtiği yazılım id'si
   const [data, setData] = useState(null) // kıyas cevabı
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0) // "Tekrar dene" ile artar
+
+  function retry() {
+    setError('')
+    setReloadKey((k) => k + 1)
+  }
 
   // 1) Sistemin testleri çekilir: hangi yazılımlarla test yapıldığını bulmak için.
   // Liste sayfalı geldiği için tüm sayfalar sırayla okunur (yalnızca yazılım ve birim kullanılır).
@@ -19,10 +25,18 @@ export default function CompareTab({ buildId }) {
       }
       return all
     }
+    let ignore = false // sistem değiştiyse eski cevabı yok say
     loadAll()
-      .then(setRuns)
-      .catch((err) => setError(err.message))
-  }, [buildId])
+      .then((all) => {
+        if (!ignore) setRuns(all)
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [buildId, reloadKey])
 
   // Testlerden yazılım listesi: id, ad, birim ve test sayısı
   const options = useMemo(() => {
@@ -51,17 +65,31 @@ export default function CompareTab({ buildId }) {
   // 2) Seçili yazılım için profil kıyaslaması çekilir
   useEffect(() => {
     if (!activeId) return
+    let ignore = false // yazılım hızlı değişirse eski cevap yenisini ezmesin
     api
       .get(`/builds/${buildId}/compare/?software=${activeId}`)
       .then((result) => {
+        if (ignore) return
         setData(result)
         setError('')
       })
-      .catch((err) => setError(err.message))
-  }, [buildId, activeId])
+      .catch((err) => {
+        if (!ignore) setError(err.message)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [buildId, activeId, reloadKey])
 
-  if (error) return <p className="error">{error}</p>
-  if (runs === null) return <p>Yükleniyor...</p>
+  const errorBox = error && (
+    <p className="error" role="alert">
+      {error}{' '}
+      <button className="small" onClick={retry}>Tekrar dene</button>
+    </p>
+  )
+
+  // Testler hiç yüklenemediyse seçilecek bir şey yok: sadece hata ve "Tekrar dene"
+  if (runs === null) return errorBox || <p>Yükleniyor...</p>
 
   if (options.length === 0) {
     return (
@@ -95,8 +123,9 @@ export default function CompareTab({ buildId }) {
           ))}
         </select>
       </label>
+      {errorBox}
       {!ready ? (
-        <p>Yükleniyor...</p>
+        error ? null : <p>Yükleniyor...</p>
       ) : (
         <ul className="compare-list">
           {rows.map((r) => {

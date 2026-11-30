@@ -27,13 +27,20 @@ export default function BuildForm({ build, onSaved, onCancel }) {
     const params = new URLSearchParams({ page: pickPage, page_size: PICKER_PAGE_SIZE })
     if (pickType) params.set('type', pickType)
     if (query) params.set('search', query)
+    let ignore = false // arama hızlı değişirse eski cevap yenisini ezmesin
     api
       .get(`/components/?${params}`)
-      .then(setFound)
+      .then((data) => {
+        if (!ignore) setFound(data)
+      })
       .catch((err) => {
+        if (ignore) return
         if (err.status === 404) setFound({ results: [], count: 0 })
         else setError(err.message)
       })
+    return () => {
+      ignore = true
+    }
   }, [pickType, query, pickPage])
 
   function applySearch() {
@@ -79,7 +86,7 @@ export default function BuildForm({ build, onSaved, onCancel }) {
   return (
     <form className="card" onSubmit={handleSubmit}>
       <h3>{build ? 'Sistemi Düzenle' : 'Yeni Sistem'}</h3>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <div className="grid">
         <label>

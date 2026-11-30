@@ -51,7 +51,7 @@ export default function RunForm({ buildId, profiles, softwareList, onSaved, onCa
   return (
     <form className="card" onSubmit={handleSubmit}>
       <h3>Yeni Test Sonucu</h3>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <div className="grid">
         <label>

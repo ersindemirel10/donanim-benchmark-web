@@ -14,6 +14,9 @@ export function AuthProvider({ children }) {
   // loggedOut: kullanıcı kendi isteğiyle çıkış yaptı (ya da hesabını sildi). ProtectedRoute bunu
   // görünce "giriş sonrası buraya dön" bilgisi eklemez; message varsa /login'de gösterilir.
   const [loggedOut, setLoggedOut] = useState(null)
+  // expired: oturum süresi doldu (refresh de başarısız). ProtectedRoute bunu görünce /login'e
+  // dönüş adresiyle ve açıklama mesajıyla yönlendirir.
+  const [expired, setExpired] = useState(false)
 
   // Token ile kullanıcıyı sunucudan yükler
   const loadUser = useCallback(() => {
@@ -43,7 +46,10 @@ export function AuthProvider({ children }) {
 
   // api.js refresh de başarısız olursa bu olayı gönderir: oturumu kapat
   useEffect(() => {
-    const onLogout = () => setUser(null)
+    const onLogout = () => {
+      setUser(null)
+      setExpired(true)
+    }
     window.addEventListener('auth:logout', onLogout)
     return () => window.removeEventListener('auth:logout', onLogout)
   }, [])
@@ -53,6 +59,7 @@ export function AuthProvider({ children }) {
     saveTokens(tokens)
     const me = await api.get('/auth/me/')
     setLoggedOut(null)
+    setExpired(false)
     setUser(me)
   }
 
@@ -72,7 +79,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, offline, loggedOut, retry, login, logout, register, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, offline, loggedOut, expired, retry, login, logout, register, updateUser }}>
       {children}
     </AuthContext.Provider>
   )
