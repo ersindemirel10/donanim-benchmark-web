@@ -871,6 +871,12 @@ form .sort-control {
   color: #fff;
 }
 
+/* Genel button.small:hover gri zemin verir; seçili sayfada turuncu kalsın (hover biraz koyu) */
+.pagination-buttons button.page-current:hover:not(:disabled) {
+  background: #9a3412;
+  border-color: #9a3412;
+}
+
 .pagination-gap {
   padding: 0 4px;
   color: #6b7280;
