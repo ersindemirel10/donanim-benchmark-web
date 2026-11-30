@@ -1184,6 +1184,38 @@ tr.throttled-row td.temp {
   font-weight: 600;
 }
 
+/* Testler: sıcaklığın parça sınırına göre durum noktası */
+.temp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.temp-dot.cool { background: #16a34a; }
+.temp-dot.warm { background: #eab308; }
+.temp-dot.hot { background: #dc2626; }
+
+.temp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  font-size: 0.85em;
+  color: #6b7280;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 /* Kıyas: profil başına yatay skor çubuğu (en yüksek ortalama skora göre) */
 .compare-list {
   list-style: none;

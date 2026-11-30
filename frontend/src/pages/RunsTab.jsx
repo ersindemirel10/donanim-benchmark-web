@@ -6,7 +6,16 @@ import { useListQuery } from '../useListQuery.js'
 import { useScrollIntoView } from '../useScrollIntoView.js'
 import RunForm from './RunForm.jsx'
 
-export default function RunsTab({ buildId }) {
+// Sıcaklığın parçanın sınırına oranı: %85 altı rahat, %85-95 sınıra yakın, %95 ve üstü kritik
+function tempLevel(temp, limit) {
+  if (temp == null || !limit) return null
+  const ratio = temp / limit
+  if (ratio >= 0.95) return { name: 'hot', text: 'kritik' }
+  if (ratio >= 0.85) return { name: 'warm', text: 'sınıra yakın' }
+  return { name: 'cool', text: 'rahat' }
+}
+
+export default function RunsTab({ buildId, limits = {} }) {
   // Filtre, sıralama ve sayfa adres çubuğunda tutulur; testler sunucudan sayfa sayfa gelir
   const { get, set, page, pageSize, queryString } = useListQuery()
   const ordering = get('ordering')
@@ -115,7 +124,20 @@ export default function RunsTab({ buildId }) {
   }
 
   const profileName = (id) => profiles.find((p) => p.id === id)?.name ?? '-'
-  const show = (v) => (v === null || v === undefined ? <span className="dim">-</span> : v)
+  // Sıcaklık + sınıra göre renkli nokta (renk tek başına bilgi taşımasın diye title ve okuyucu metni de var)
+  const tempCell = (temp, limit) => {
+    if (temp === null || temp === undefined) return <span className="dim">-</span>
+    const level = tempLevel(temp, limit)
+    if (!level) return temp
+    return (
+      <span title={`Sınır ${limit} °C: ${level.text}`}>
+        <span className={`temp-dot ${level.name}`} aria-hidden="true" />
+        {temp}
+        <span className="sr-only"> ({level.text})</span>
+      </span>
+    )
+  }
+  const hasLimits = limits.cpu != null || limits.gpu != null
 
   const filtered = Boolean(get('software') || get('profile') || get('throttled'))
   const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
@@ -244,8 +266,8 @@ export default function RunsTab({ buildId }) {
                 <td className="num">
                   <strong>{r.score}</strong> <span className="dim">{r.score_unit}</span>
                 </td>
-                <td className="num temp">{show(r.max_cpu_temp_c)}</td>
-                <td className="num temp">{show(r.max_gpu_temp_c)}</td>
+                <td className="num temp">{tempCell(r.max_cpu_temp_c, limits.cpu)}</td>
+                <td className="num temp">{tempCell(r.max_gpu_temp_c, limits.gpu)}</td>
                 <td>{r.profile ? profileName(r.profile) : <span className="dim">-</span>}</td>
                 <td>
                   {r.throttled ? (
@@ -270,6 +292,14 @@ export default function RunsTab({ buildId }) {
             ))}
           </tbody>
         </table>
+        {hasLimits && (
+          <p className="temp-legend">
+            Sıcaklık noktası, parçanın maks. sıcaklığına göre:
+            <span><i className="temp-dot cool" /> %85 altı</span>
+            <span><i className="temp-dot warm" /> %85–95</span>
+            <span><i className="temp-dot hot" /> %95 ve üstü</span>
+          </p>
+        )}
         <Pagination
           page={page}
           count={count}

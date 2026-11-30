@@ -157,7 +157,15 @@ export default function BuildDetail() {
       </div>
 
       {tab === 'profiles' && <ProfilesTab buildId={build.id} />}
-      {tab === 'runs' && <RunsTab buildId={build.id} />}
+      {tab === 'runs' && (
+        <RunsTab
+          buildId={build.id}
+          limits={{
+            cpu: sortedComponents.find((c) => c.type === 'CPU')?.max_temp_c ?? null,
+            gpu: sortedComponents.find((c) => c.type === 'GPU')?.max_temp_c ?? null,
+          }}
+        />
+      )}
       {tab === 'compare' && <CompareTab buildId={build.id} />}
 
       {tab === 'general' && (editing ? (
