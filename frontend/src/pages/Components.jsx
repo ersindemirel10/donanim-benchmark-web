@@ -75,7 +75,7 @@ export default function Components() {
   const { user } = useAuth()
 
   // Filtre, sıralama ve sayfa adres çubuğunda tutulur; liste sunucudan sayfa sayfa gelir
-  const { get, set, page, pageSize, queryString } = useListQuery()
+  const { get, set, page, pageSize, defaultPageSize, queryString } = useListQuery(12)
   const ordering = get('ordering')
 
   const [components, setComponents] = useState([])
@@ -218,9 +218,9 @@ export default function Components() {
         <select
           aria-label="Sayfa başına kayıt"
           value={pageSize}
-          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+          onChange={(e) => set({ page_size: Number(e.target.value) === defaultPageSize ? '' : e.target.value })}
         >
-          {[10, 20, 50, 100].map((n) => (
+          {[12, 24, 48, 96].map((n) => (
             <option key={n} value={n}>{n} / sayfa</option>
           ))}
         </select>
