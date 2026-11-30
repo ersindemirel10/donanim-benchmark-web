@@ -144,12 +144,12 @@ export default function Components() {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : outOfRange ? (
-        <p>
+        <p className="empty">
           Bu sayfada kayıt yok.{' '}
           <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
         </p>
       ) : components.length === 0 ? (
-        <p>{filtered ? 'Filtreye uyan parça yok.' : 'Henüz parça yok.'}</p>
+        <p className="empty">{filtered ? 'Filtreye uyan parça yok.' : 'Henüz parça yok.'}</p>
       ) : (
         <>
         <table>

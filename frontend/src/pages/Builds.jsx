@@ -131,12 +131,12 @@ export default function Builds() {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : outOfRange ? (
-        <p>
+        <p className="empty">
           Bu sayfada kayıt yok.{' '}
           <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
         </p>
       ) : builds.length === 0 ? (
-        <p>
+        <p className="empty">
           {filtered
             ? 'Filtreye uyan sistem yok.'
             : 'Henüz sistemin yok. "Yeni Sistem" ile ilkini ekle.'}

@@ -79,7 +79,7 @@ export default function ProfilesTab({ buildId }) {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : profiles.length === 0 ? (
-        <p>Bu sistem için henüz profil yok. Örn. "Stok" ve "Undervolt -100" profilleri ekleyip testlerini kıyaslayabilirsin.</p>
+        <p className="empty">Bu sistem için henüz profil yok. Örn. "Stok" ve "Undervolt -100" profilleri ekleyip testlerini kıyaslayabilirsin.</p>
       ) : (
         <table>
           <thead>

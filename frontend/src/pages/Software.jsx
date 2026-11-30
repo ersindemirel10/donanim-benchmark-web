@@ -148,12 +148,12 @@ export default function Software() {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : outOfRange ? (
-        <p>
+        <p className="empty">
           Bu sayfada kayıt yok.{' '}
           <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
         </p>
       ) : list.length === 0 ? (
-        <p>{filtered ? 'Filtreye uyan yazılım yok.' : 'Henüz yazılım yok.'}</p>
+        <p className="empty">{filtered ? 'Filtreye uyan yazılım yok.' : 'Henüz yazılım yok.'}</p>
       ) : (
         <>
         <table>

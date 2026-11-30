@@ -67,7 +67,7 @@ export default function CompareTab({ buildId }) {
     return (
       <div>
         <h3>Profil Kıyaslama</h3>
-        <p>Kıyaslama için önce "Testler" sekmesinden test sonucu eklemelisin.</p>
+        <p className="empty">Kıyaslama için önce "Testler" sekmesinden test sonucu eklemelisin.</p>
       </div>
     )
   }

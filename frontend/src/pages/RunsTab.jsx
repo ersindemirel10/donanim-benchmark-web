@@ -202,12 +202,12 @@ export default function RunsTab({ buildId }) {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : outOfRange ? (
-        <p>
+        <p className="empty">
           Bu sayfada kayıt yok.{' '}
           <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
         </p>
       ) : runs.length === 0 ? (
-        <p>
+        <p className="empty">
           {filtered
             ? 'Filtreye uyan test yok.'
             : 'Bu sistem için henüz test sonucu yok.'}

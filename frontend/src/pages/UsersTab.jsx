@@ -171,12 +171,12 @@ export default function UsersTab() {
       {loading ? (
         <p>Yükleniyor...</p>
       ) : outOfRange ? (
-        <p>
+        <p className="empty">
           Bu sayfada kayıt yok.{' '}
           <button className="small" onClick={() => set({ page: '' })}>1. sayfaya dön</button>
         </p>
       ) : loadError ? null : list.length === 0 ? (
-        <p>{filtered ? 'Filtreye uyan kullanıcı yok.' : 'Henüz kullanıcı yok.'}</p>
+        <p className="empty">{filtered ? 'Filtreye uyan kullanıcı yok.' : 'Henüz kullanıcı yok.'}</p>
       ) : (
         <>
         <table>
