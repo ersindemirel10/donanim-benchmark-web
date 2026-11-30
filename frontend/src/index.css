@@ -233,6 +233,7 @@ button[type='submit']:disabled {
 .filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin: 16px 0;
 }
@@ -726,9 +727,57 @@ button[type='submit'].danger {
 }
 
 /* Sayfalama ve sıralama */
+.sort-control {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* Form içindeki genel "select { margin-top: 4px }" kuralı kontrolün içindeki seçiciyi tek başına
+   aşağı iter; boşluğu kontrolün kendisine verip seçiciyi sıfırlıyoruz ki seçici ve düğme hizalı kalsın */
+.sort-control select {
+  margin: 0;
+}
+
+form .sort-control {
+  margin-top: 4px;
+}
+
+.sort-control .sort-dir {
+  height: 38px;
+  padding: 0 12px;
+  line-height: 1;
+  font-weight: 700;
+}
+
 .filters .btn,
 .filters .secondary {
   white-space: nowrap;
+}
+
+/* Filtre çubuğunda tüm kontroller aynı yükseklikte (38 px) ve aynı hizada; formun genel
+   "margin-top: 4px" boşluğu burada gerekmez */
+.filters select,
+.filters input,
+.filters .sort-control {
+  margin-top: 0;
+}
+
+/* Çubuk <form> olmasa da (örn. Testler sekmesi) seçiciler aynı boyutta kalsın */
+.filters select {
+  height: 38px;
+  font-size: 1em;
+}
+
+/* Onay kutulu etiketin alt boşluğu dikey ortalamayı kaydırmasın */
+.filters .inline-label {
+  margin-bottom: 0;
+}
+
+.filters .btn,
+.filters .secondary {
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .sort-button {
@@ -1028,6 +1077,96 @@ td.num {
   display: block;
   color: #6b7280;
   font-size: 0.8em;
+}
+
+/* Parçalar: kart ızgarası (üst kenarlık parça türünün rengi) */
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.component-card {
+  --tone: #9ca3af;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-top: 3px solid var(--tone);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.component-card.type-cpu { --tone: #2563eb; }
+.component-card.type-gpu { --tone: #0d9488; }
+.component-card.type-ram { --tone: #d97706; }
+
+.component-card:hover {
+  border-color: var(--tone);
+}
+
+.component-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.component-brand {
+  color: #6b7280;
+  font-size: 0.9em;
+}
+
+.component-card h3 {
+  margin: 0;
+  font-size: 1.05em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.part-stats {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.part-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9em;
+}
+
+.part-stats dt {
+  color: #6b7280;
+}
+
+.part-stats dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tdp-meter {
+  height: 4px;
+  border-radius: 2px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.tdp-meter i {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+}
+
+.component-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
 }
 
 /* Sistemlerim: kart ızgarası */

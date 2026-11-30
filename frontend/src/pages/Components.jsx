@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import Pagination from '../Pagination.jsx'
-import SortableTh from '../SortableTh.jsx'
 import { useListQuery } from '../useListQuery.js'
+import SortControl from '../SortControl.jsx'
+import { hasSortField } from '../sortOptions.js'
 import TypeBadge, { Dim } from '../TypeBadge.jsx'
 import ComponentForm from './ComponentForm.jsx'
 
-// Saat sütunu: CPU/GPU için "temel / boost", RAM için sadece hız, boşsa soluk "-"
+// Saat: CPU/GPU için "temel / boost", RAM için sadece hız, boşsa soluk "-"
 function clockText(c) {
   if (c.base_clock_mhz == null && c.boost_clock_mhz == null) return <Dim />
   if (c.boost_clock_mhz == null) return c.base_clock_mhz
@@ -15,15 +16,60 @@ function clockText(c) {
   return `${c.base_clock_mhz} / ${c.boost_clock_mhz}`
 }
 
-// Sayısal sütunlarda boş değer soluk "-" olur
-const num = (v) => (v == null ? <Dim /> : v)
+// Boş değer soluk "-" olur
+const num = (v, unit) => (v == null ? <Dim /> : unit ? `${v} ${unit}` : v)
 
-// RAM için model adının altına bellek türü ve CL değeri küçük yazılır
-function ramDetail(c) {
-  if (c.type !== 'RAM') return null
-  const parts = [c.memory_type, c.cas_latency != null ? `CL${c.cas_latency}` : null].filter(Boolean)
-  return parts.length ? <small className="sub">{parts.join(', ')}</small> : null
+// Kartta gösterilen değerler türe göre değişir: [etiket, değer]
+function statsOf(c) {
+  if (c.type === 'RAM') {
+    const kind = [c.memory_type, c.cas_latency != null ? `CL${c.cas_latency}` : null].filter(Boolean)
+    return [
+      ['Bellek', num(c.memory_gb, 'GB')],
+      ['Hız', num(c.base_clock_mhz, 'MHz')],
+      ['Tür', kind.length ? kind.join(', ') : <Dim />],
+    ]
+  }
+  const stats = []
+  if (c.type === 'GPU') stats.push(['VRAM', num(c.memory_gb, 'GB')])
+  else stats.push(['Çekirdek', num(c.cores)])
+  stats.push(['Saat', c.base_clock_mhz == null && c.boost_clock_mhz == null ? <Dim /> : `${clockText(c)} MHz`])
+  stats.push(['TDP', num(c.tdp_w, 'W')])
+  stats.push(['Sıcaklık sınırı', num(c.max_temp_c, '°C')])
+  return stats
 }
+
+// TDP'nin türe göre kaba bir üst sınıra oranı (kartta küçük çubuk için); RAM'de TDP yok
+const TDP_SCALE = { CPU: 300, GPU: 600 }
+function tdpPercent(c) {
+  if (c.tdp_w == null || !TDP_SCALE[c.type]) return null
+  return Math.min(100, Math.round((c.tdp_w / TDP_SCALE[c.type]) * 100))
+}
+
+// Sıralama alanları türe göre değişir. Türe özgü alanlar (TDP, sıcaklık sınırı...) bazı türlerde
+// boştur ve boşlar sona gider; "Tüm türler"de bunları sunmak parçaların süzülmüş gibi görünmesine yol açar.
+// [alan, etiket, azalan başlasın]
+const SORT_COMMON = [
+  ['id', 'Eklenme sırası', false],
+  ['brand', 'Marka', false],
+  ['name', 'Model', false],
+]
+const SORT_BY_TYPE = {
+  CPU: [
+    ['tdp_w', 'TDP', true],
+    ['max_temp_c', 'Sıcaklık sınırı', true],
+    ['cores', 'Çekirdek', true],
+  ],
+  GPU: [
+    ['tdp_w', 'TDP', true],
+    ['max_temp_c', 'Sıcaklık sınırı', true],
+    ['memory_gb', 'VRAM', true],
+  ],
+  RAM: [
+    ['memory_gb', 'Bellek', true],
+    ['base_clock_mhz', 'Hız', true],
+  ],
+}
+const sortOptionsFor = (type) => [...SORT_COMMON, ...(SORT_BY_TYPE[type] ?? [])]
 
 export default function Components() {
   const { user } = useAuth()
@@ -99,7 +145,6 @@ export default function Components() {
   }
 
   const filtered = Boolean(get('type') || get('search'))
-  const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
 
   return (
     <div>
@@ -126,7 +171,15 @@ export default function Components() {
       )}
 
       <form className="filters" onSubmit={handleSearch}>
-        <select value={get('type')} onChange={(e) => set({ type: e.target.value })}>
+        <select
+          aria-label="Tür"
+          value={get('type')}
+          onChange={(e) => {
+            const type = e.target.value
+            // Seçili sıralama yeni türde yoksa varsayılana dön
+            set({ type, ordering: hasSortField(sortOptionsFor(type), ordering) ? ordering : '' })
+          }}
+        >
           <option value="">Tüm türler</option>
           <option value="CPU">CPU</option>
           <option value="GPU">GPU</option>
@@ -144,11 +197,16 @@ export default function Components() {
           <button
             type="button"
             className="secondary"
-            onClick={() => set({ type: '', search: '' })}
+            onClick={() => set({ type: '', search: '', ordering: hasSortField(sortOptionsFor(''), ordering) ? ordering : '' })}
           >
             Filtreyi temizle
           </button>
         )}
+        <SortControl
+          ordering={ordering}
+          options={sortOptionsFor(get('type'))}
+          onChange={(value) => set({ ordering: value })}
+        />
         <select
           aria-label="Sayfa başına kayıt"
           value={pageSize}
@@ -171,51 +229,46 @@ export default function Components() {
         <p className="empty">{filtered ? 'Filtreye uyan parça yok.' : 'Henüz parça yok.'}</p>
       ) : (
         <>
-        <table>
-          <thead>
-            <tr>
-              <SortableTh label="Tür" field="type" {...sortProps} />
-              <SortableTh label="Marka" field="brand" {...sortProps} />
-              <SortableTh label="Model" field="name" {...sortProps} />
-              <SortableTh label="Çekirdek" field="cores" className="num" {...sortProps} />
-              <SortableTh label="Saat (MHz)" field="base_clock_mhz" className="num" {...sortProps} />
-              <SortableTh label="TDP (W)" field="tdp_w" className="num" {...sortProps} />
-              <SortableTh label="Maks. °C" field="max_temp_c" className="num" {...sortProps} />
-              <SortableTh label="Bellek (GB)" field="memory_gb" className="num" {...sortProps} />
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {components.map((c) => (
-              <tr key={c.id}>
-                <td><TypeBadge type={c.type} /></td>
-                <td>{c.brand}</td>
-                <td>
-                  {c.name}
-                  {ramDetail(c)}
-                </td>
-                <td className="num">{num(c.cores)}</td>
-                <td className="num">{clockText(c)}</td>
-                <td className="num">{num(c.tdp_w)}</td>
-                <td className="num">{num(c.max_temp_c)}</td>
-                <td className="num">{num(c.memory_gb)}</td>
-                <td className="row-actions">
-                  {/* Düzenle/Sil parçayı ekleyen kullanıcıya ve yöneticiye görünür */}
-                  {user && (user.is_staff || c.created_by === user.id) && (
-                    <>
-                      <button className="small" onClick={() => setFormOpen(c)}>
-                        Düzenle
-                      </button>
-                      <button className="small danger" onClick={() => handleDelete(c)}>
-                        Sil
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="component-grid">
+          {components.map((c) => {
+            const canEdit = user && (user.is_staff || c.created_by === user.id)
+            const stats = statsOf(c)
+            const tdpShare = tdpPercent(c)
+            return (
+              <article key={c.id} className={`component-card type-${c.type.toLowerCase()}`}>
+                <div className="component-card-head">
+                  <TypeBadge type={c.type} />
+                  <span className="component-brand">{c.brand}</span>
+                </div>
+                <h3>{c.name}</h3>
+                <dl className="part-stats">
+                  {stats.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {tdpShare !== null && (
+                  <div className="tdp-meter" aria-hidden="true" title="TDP, türün üst sınırına göre">
+                    <i style={{ width: `${tdpShare}%` }} />
+                  </div>
+                )}
+                {/* Düzenle/Sil parçayı ekleyen kullanıcıya ve yöneticiye görünür */}
+                {canEdit && (
+                  <div className="component-card-actions">
+                    <button className="small" onClick={() => setFormOpen(c)}>
+                      Düzenle
+                    </button>
+                    <button className="small danger" onClick={() => handleDelete(c)}>
+                      Sil
+                    </button>
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
         <Pagination
           page={page}
           count={count}
