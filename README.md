@@ -65,14 +65,15 @@ Backend CORS ayarı sadece `localhost:5173` ve `127.0.0.1:5173` için açık, o 
 **Arayüzde yapılanlar**
 - Kayıt, giriş, çıkış. Token'lar tarayıcıda (`localStorage`) saklanır, sayfa yenilenince oturum devam eder. Access token (10 dk) dolunca refresh token ile otomatik yenilenir; o da geçersizse oturum kapanır.
 - Hesabım (sağ üstte kullanıcı adına tıklayınca): kullanıcı adı/e-posta güncelleme, şifre değiştirme, hesabı silme (şifre ister).
-- Parçalar: Parça eklerken marka popüler markalardan seçilir (CPU: Intel/AMD, GPU: NVIDIA/AMD/Intel, RAM: Corsair/G.Skill/Kingston/Crucial; listede yoksa "Diğer"). Herkes görebilir, giriş yapan ekleyebilir, düzenle/sil sadece parçayı ekleyen kullanıcıya ve yöneticiye görünür.
-- Yazılımlar: benchmark yazılımı listesi; test eklerken yazılım bu listeden seçilir. Düzenle/sil sadece ekleyen kullanıcıya ve yöneticiye görünür, hazır (sahipsiz) kayıtları sadece yönetici değiştirebilir.
+- Ana sayfa: giriş yapmış kullanıcıya özet paneli gösterir (sistem sayısı, toplam test, son test tarihi ve en yeni 5 sistemin test sayısı çubuğu). Veriyi ayrı bir uç gerektirmeden sistem listesinden hesaplar (en yeni 100 sistem). Giriş yapmamış ziyaretçi sadece tanıtım bölümünü görür.
+- Parçalar: kart görünümüyle listelenir (türe göre özellikler, CPU/GPU için TDP çubuğu). Parça eklerken marka popüler markalardan seçilir (CPU: Intel/AMD, GPU: NVIDIA/AMD/Intel, RAM: Corsair/G.Skill/Kingston/Crucial; listede yoksa "Diğer"). Herkes görebilir, giriş yapan ekleyebilir, düzenle/sil sadece parçayı ekleyen kullanıcıya ve yöneticiye görünür.
+- Yazılımlar: kategori simgeli satır listesi; test eklerken yazılım bu listeden seçilir. Düzenle/sil sadece ekleyen kullanıcıya ve yöneticiye görünür, hazır (sahipsiz) kayıtları sadece yönetici değiştirebilir.
 - Parça formu türe göre değişir: örneğin RAM için çekirdek/TDP/sıcaklık sorulmaz, bellek türü (DDR4/DDR5), hız, bellek ve CL sorulur. RAM'in model adı bu özelliklerden otomatik oluşturulur (örn. `DDR5-6000 CL30 16GB`).
-- Sistemler: kart görünümlü liste (parça rozetleri, test sayısı, son test), arama, sıralama ve sayfalama; ekleme (parça seçerek), detay, düzenleme, silme.
+- Sistemler: kart görünümlü liste (parça rozetleri, test sayısı, son test), arama, sıralama ve sayfalama (sayfa başına 12/24/48/96); ekleme (parça seçerek), detay, düzenleme, silme.
 - Sistem detayında sekmeler: Genel, Profiller, Testler, Kıyas. Kıyas sekmesinde önce yazılım seçilir (varsayılan: sistemin en çok test ettiği yazılım).
 - Testlerde throttle olanlar kırmızı işaretlenir ve sebebi gösterilir. CPU/GPU sıcaklığının yanındaki nokta, değerin parçanın maks. sıcaklığına oranını gösterir (%85 altı yeşil, %85–95 sarı, %95 ve üstü kırmızı). Test sonucunda sadece not düzenlenebilir.
 - Kıyas sekmesinde profiller, seçilen yazılımın ortalama skoruna göre yatay çubuklarla karşılaştırılır.
-- Parça, yazılım, sistem ve test listelerinde arama, filtre, sıralama ve sayfalama vardır; durum adres çubuğunda tutulur (sayfa yenilenince veya link paylaşılınca korunur).
+- Parça, yazılım, sistem ve test listelerinde arama, filtre, sıralama ve sayfalama vardır; durum adres çubuğunda tutulur (sayfa yenilenince veya link paylaşılınca korunur). Sıralamada alan seçilir, yön ↑/↓ düğmesiyle değişir; türe özgü alanlar (TDP, sıcaklık sınırı vb.) yalnızca tür seçiliyken sunulur. Kart görünümlü Parçalar ve Sistemler sayfalarında sayfa başına 12/24/48/96 kayıt seçilir (varsayılan 12, 2/3/4 sütunda son satır dolu kalır); diğer listelerde 10/20/50/100 (varsayılan 20).
 - Yönetim (sadece yöneticide görünür): Özet sekmesinde kullanıcı, parça, yazılım, sistem ve test sayıları, throttle oranı, en çok test edilen yazılımlar ve son kayıt olanlar; Kullanıcılar sekmesinde arama/filtre, kullanıcı düzenleme (yönetici yapma, pasifleştirme) ve silme. Yöneticiler ayrıca herkesin parça ve yazılımını düzenleyip silebilir.
 - API'nin döndürdüğü hata mesajları (400, 401, 403, 404, 409) ve başarı mesajları ekranda gösterilir.
 
@@ -140,7 +141,7 @@ Parça, yazılım, sistem ve test listeleri sayfalıdır ve cevap `{count, next,
 
 | Parametre | Her listede | Açıklama |
 |-----------|-------------|----------|
-| `page`, `page_size` | Evet | Sayfa numarası; sayfa başına kayıt (varsayılan 20, en fazla 100) |
+| `page`, `page_size` | Evet | Sayfa numarası; sayfa başına kayıt (API varsayılanı 20, en fazla 100; arayüz kart sayfalarında 12 ister) |
 | `ordering` | Evet | Sıralama alanı, tersi için başına `-` (örn. `-tdp_w`). İzin verilen alanlar Swagger'da yazar |
 | `search` | Parça, yazılım, sistem | Parça: marka/model. Yazılım: ad. Sistem: ad/açıklama |
 | `type`, `brand` | Parça | `CPU`/`GPU`/`RAM`; marka (harf duyarsız) |
