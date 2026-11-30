@@ -1562,3 +1562,101 @@ form.card h3 {
 .actions {
   margin-top: 8px;
 }
+
+/* Ana sayfa özeti (giriş yapmış kullanıcı): sayı kutuları ve sistem başına test çubuğu */
+.dash {
+  margin: 8px 0 36px;
+}
+
+.dash-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.dash-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #f97316;
+  border-radius: 10px;
+}
+
+.dash-tile strong {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: #1f2937;
+}
+
+.dash-tile span {
+  color: #6b7280;
+}
+
+.dash-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.dash-name {
+  flex: 0 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #1f2937;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-name:hover {
+  color: #2563eb;
+}
+
+.dash-bar {
+  flex: 1 1 80px;
+  min-width: 60px;
+  height: 8px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.dash-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #2563eb;
+}
+
+.dash-count {
+  flex: 0 0 auto;
+  min-width: 64px;
+  text-align: right;
+  color: #6b7280;
+}
+
+.dash-empty {
+  margin: 12px 0 0;
+  color: #6b7280;
+}
+
+@media (max-width: 700px) {
+  .dash-tiles {
+    grid-template-columns: 1fr;
+  }
+}

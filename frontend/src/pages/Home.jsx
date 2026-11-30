@@ -47,6 +47,7 @@ export default function Home() {
   const { user } = useAuth()
   const [componentCount, setComponentCount] = useState(null)
   const [buildCount, setBuildCount] = useState(null)
+  const [builds, setBuilds] = useState(null) // özet için sistemler (en yeni önce, en fazla 100)
   const [error, setError] = useState('')
 
   // Herkese açık parça listesi: katalogdaki parça sayısı
@@ -57,14 +58,30 @@ export default function Home() {
       .catch((err) => setError(err.message))
   }, [])
 
-  // Giriş yapmış kullanıcının sistem sayısı
+  // Giriş yapmış kullanıcının sistemleri: sayı ve özet paneli aynı istekten gelir
   useEffect(() => {
     if (!user) return
+    let ignore = false
     api
-      .get('/builds/?page_size=1')
-      .then((data) => setBuildCount(data.count))
-      .catch((err) => setError(err.message))
+      .get('/builds/?page_size=100')
+      .then((data) => {
+        if (ignore) return
+        setBuildCount(data.count)
+        setBuilds(data.results)
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message)
+      })
+    return () => {
+      ignore = true
+    }
   }, [user])
+
+  const totalRuns = builds ? builds.reduce((sum, b) => sum + b.runs_count, 0) : 0
+  const maxRuns = builds ? Math.max(1, ...builds.map((b) => b.runs_count)) : 1
+  const lastRunAt = builds
+    ? builds.map((b) => b.last_run_at).filter(Boolean).sort().at(-1) ?? null
+    : null
 
   return (
     <div className="home">
@@ -118,6 +135,49 @@ export default function Home() {
           ))}
         </figure>
       </section>
+
+      {user && builds && (
+        <section className="dash" aria-label="Özet">
+          <div className="dash-tiles">
+            <div className="dash-tile">
+              <strong>{buildCount}</strong>
+              <span>sistem</span>
+            </div>
+            <div className="dash-tile">
+              <strong>{totalRuns}</strong>
+              <span>test sonucu</span>
+            </div>
+            <div className="dash-tile">
+              <strong>{lastRunAt ? new Date(lastRunAt).toLocaleDateString('tr-TR') : '-'}</strong>
+              <span>son test</span>
+            </div>
+          </div>
+
+          {builds.length === 0 ? (
+            <p className="dash-empty">
+              Henüz sistemin yok. <Link to="/builds">İlk sistemini ekle</Link>
+            </p>
+          ) : (
+            <ul className="dash-list">
+              {builds.slice(0, 5).map((b) => (
+                <li key={b.id}>
+                  <Link to={`/builds/${b.id}`} className="dash-name">{b.name}</Link>
+                  <span className="badge ff">{b.form_factor}</span>
+                  <span
+                    className="dash-bar"
+                    role="img"
+                    aria-label={`${b.runs_count} test`}
+                    title={`${b.runs_count} test`}
+                  >
+                    <span style={{ width: `${(b.runs_count / maxRuns) * 100}%` }} />
+                  </span>
+                  <span className="dash-count">{b.runs_count} test</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className="home-flow">
         <h2>Nasıl çalışır</h2>
