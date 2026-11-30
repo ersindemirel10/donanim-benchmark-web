@@ -1605,7 +1605,8 @@ form.card h3 {
 }
 
 .dash-list li {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 104px minmax(60px, 1fr) 64px;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
@@ -1615,9 +1616,10 @@ form.card h3 {
 }
 
 .dash-name {
-  flex: 0 1 220px;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: #1f2937;
   font-weight: 600;
   text-decoration: none;
@@ -1627,9 +1629,11 @@ form.card h3 {
   color: #2563eb;
 }
 
+.dash-list .badge {
+  justify-self: start;
+}
+
 .dash-bar {
-  flex: 1 1 80px;
-  min-width: 60px;
   height: 8px;
   border-radius: 4px;
   background: #f3f4f6;
@@ -1644,8 +1648,6 @@ form.card h3 {
 }
 
 .dash-count {
-  flex: 0 0 auto;
-  min-width: 64px;
   text-align: right;
   color: #6b7280;
 }
@@ -1658,5 +1660,14 @@ form.card h3 {
 @media (max-width: 700px) {
   .dash-tiles {
     grid-template-columns: 1fr;
+  }
+
+  /* Dar ekranda ad üstte tam satır, rozet, çubuk ve sayı altta */
+  .dash-list li {
+    grid-template-columns: 104px minmax(40px, 1fr) 64px;
+  }
+
+  .dash-name {
+    grid-column: 1 / -1;
   }
 }

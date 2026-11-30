@@ -161,7 +161,7 @@ export default function Home() {
             <ul className="dash-list">
               {builds.slice(0, 5).map((b) => (
                 <li key={b.id}>
-                  <Link to={`/builds/${b.id}`} className="dash-name">{b.name}</Link>
+                  <Link to={`/builds/${b.id}`} className="dash-name" title={b.name}>{b.name}</Link>
                   <span className="badge ff">{b.form_factor}</span>
                   <span
                     className="dash-bar"
