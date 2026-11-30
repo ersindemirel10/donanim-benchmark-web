@@ -148,10 +148,19 @@ button[type='submit'],
 
 /* Form içindeki onay kutuları genişlemesin */
 form input[type='checkbox'],
-form input[type='radio'] {
+form input[type='radio'],
+.filters input[type='checkbox'] {
   display: inline-block;
   width: auto;
   margin: 0;
+}
+
+/* Filtre çubuğundaki onay kutusu, ".filters input" kuralındaki genişlik ve çerçeveyi almasın */
+.filters input[type='checkbox'] {
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  border: none;
 }
 
 a {
@@ -469,12 +478,31 @@ tr.throttled-row {
 }
 
 /* Hesabım sayfası */
+.narrow-stack {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.narrow-stack .card.narrow {
+  max-width: none;
+  margin: 0 0 20px;
+}
+
 .narrow-stack .card {
   margin-bottom: 20px;
 }
 
+.narrow-stack .card h3 {
+  margin: 0 0 14px;
+}
+
 .danger-zone {
   border: 1px solid #fca5a5;
+  background: #fffafa;
+}
+
+.danger-zone h3 {
+  color: #b91c1c;
 }
 
 button[type='submit'].danger {
@@ -1204,4 +1232,36 @@ tr.throttled-row td.temp {
   margin: 8px 0 0;
   color: #4b5563;
   font-size: 0.88em;
+}
+
+/* Giriş ve Kayıt */
+.card.narrow.auth-card {
+  margin: 48px auto 0;
+  padding: 28px 28px 22px;
+}
+
+.auth-card h2 {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.auth-card form button[type='submit'] {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.auth-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.92em;
+}
+
+/* Kart içindeki formlar: başlık ve düğme aralıkları */
+form.card h3 {
+  margin: 0 0 14px;
+}
+
+.actions {
+  margin-top: 8px;
 }

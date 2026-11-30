@@ -137,8 +137,8 @@ export default function Account() {
       <div className="card narrow danger-zone">
         <h3>Hesabı sil</h3>
         <p className="hint">
-          Hesabını silersen sistemlerin, profillerin ve testlerin de silinir. Eklediğin parçalar
-          ve yazılımlar katalogda kalır. Bu işlem geri alınamaz.
+          Sistemlerin, profillerin ve testlerin de silinir, parça ve yazılımların katalogda kalır.
+          Geri alınamaz.
         </p>
         {deleteError && <p className="error">{deleteError}</p>}
         <form onSubmit={handleDelete}>

@@ -33,7 +33,7 @@ export default function Login() {
   }
 
   return (
-    <div className="card narrow">
+    <div className="card narrow auth-card">
       <h2>Giriş Yap</h2>
       {message && <p className="success">{message}</p>}
       {error && <p className="error">{error}</p>}
@@ -57,7 +57,7 @@ export default function Login() {
         </button>
       </form>
 
-      <p>
+      <p className="auth-switch">
         Hesabın yok mu? <Link to="/register">Kayıt ol</Link>
       </p>
     </div>

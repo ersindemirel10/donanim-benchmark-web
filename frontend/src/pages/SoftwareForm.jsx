@@ -63,8 +63,7 @@ export default function SoftwareForm({ software, onSaved, onCancel }) {
       </div>
 
       <p className="hint">
-        Program başına değil test başına kayıt aç: örneğin Cinebench R23 Multi Core ve Single Core
-        ayrı kayıtlardır. Kıyaslama aynı yazılımın skorları arasında yapılır.
+        Test başına kayıt aç: Cinebench R23 Multi Core ve Single Core ayrı kayıtlardır.
       </p>
 
       <div className="actions">

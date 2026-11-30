@@ -212,17 +212,16 @@ export default function ComponentForm({ component, onSaved, onCancel }) {
 
       {form.type === 'RAM' && (
         <p className="hint">
-          Model adı sorulmaz, özelliklerden otomatik oluşturulur
+          Model adı özelliklerden otomatik oluşur
           {form.memory_type && form.base_clock_mhz && form.cas_latency && form.memory_gb
-            ? `: ${ramName(form)}`
+            ? `: ${ramName(form)}.`
             : '.'}{' '}
-          CAS gecikmesi (CL) 9 ile 70 arasında olmalı.
+          CL 9 ile 70 arasında olmalı.
         </p>
       )}
       {form.type !== 'RAM' && (
         <p className="hint">
-          Maksimum sıcaklık, bu parçanın termal sınırıdır. Benchmark sırasında ölçülen sıcaklık bu
-          değere ulaşırsa test otomatik olarak "throttle" işaretlenir.
+          Ölçülen sıcaklık maksimum sıcaklığa ulaşan test otomatik "throttle" işaretlenir.
         </p>
       )}
 

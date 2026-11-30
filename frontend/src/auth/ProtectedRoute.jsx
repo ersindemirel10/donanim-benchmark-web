@@ -14,6 +14,6 @@ export default function ProtectedRoute() {
     const state = loggedOut.message ? { message: loggedOut.message } : null
     return <Navigate to="/login" state={state} replace />
   }
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />
   return <Outlet />
 }

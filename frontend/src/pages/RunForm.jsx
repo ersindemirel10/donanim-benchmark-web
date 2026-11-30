@@ -114,8 +114,7 @@ export default function RunForm({ buildId, profiles, softwareList, onSaved, onCa
         </p>
       )}
       <p className="hint">
-        Throttle durumu sen girmezsin: ölçtüğün sıcaklık parçanın maksimum sıcaklığına
-        ulaşırsa sistem bunu kaydederken otomatik işaretler.
+        Throttle otomatik işaretlenir: sıcaklık parçanın maksimum sıcaklığına ulaşırsa.
       </p>
 
       <div className="actions">

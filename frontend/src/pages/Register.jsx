@@ -30,7 +30,7 @@ export default function Register() {
   }
 
   return (
-    <div className="card narrow">
+    <div className="card narrow auth-card">
       <h2>Kayıt Ol</h2>
       {error && <p className="error">{error}</p>}
 
@@ -62,7 +62,7 @@ export default function Register() {
         </button>
       </form>
 
-      <p>
+      <p className="auth-switch">
         Zaten hesabın var mı? <Link to="/login">Giriş yap</Link>
       </p>
     </div>
