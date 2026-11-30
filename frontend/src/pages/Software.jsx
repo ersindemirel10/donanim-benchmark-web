@@ -2,10 +2,19 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import Pagination from '../Pagination.jsx'
-import SortableTh from '../SortableTh.jsx'
+import CategoryIcon from '../CategoryIcon.jsx'
+import SortControl from '../SortControl.jsx'
 import { useListQuery } from '../useListQuery.js'
-import TypeBadge, { Dim } from '../TypeBadge.jsx'
+import TypeBadge from '../TypeBadge.jsx'
 import SoftwareForm from './SoftwareForm.jsx'
+
+// Sıralama alanları: yalnızca her kayıtta dolu olanlar (sunucu id, name, category'ye izin verir)
+// [alan, etiket, azalan başlasın]
+const SORT_OPTIONS = [
+  ['id', 'Eklenme sırası', false],
+  ['name', 'Ad', false],
+  ['category', 'Kategori', false],
+]
 
 export default function Software() {
   const { user } = useAuth()
@@ -81,7 +90,6 @@ export default function Software() {
   }
 
   const filtered = Boolean(get('category') || get('search'))
-  const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
 
   // Kaydı kimin eklediği: hazır kayıtların sahibi yoktur
   function ownerLabel(item) {
@@ -121,7 +129,11 @@ export default function Software() {
       )}
 
       <form className="filters" onSubmit={handleSearch}>
-        <select value={get('category')} onChange={(e) => set({ category: e.target.value })}>
+        <select
+          aria-label="Kategori"
+          value={get('category')}
+          onChange={(e) => set({ category: e.target.value })}
+        >
           <option value="">Tüm kategoriler</option>
           <option value="CPU">CPU</option>
           <option value="GPU">GPU</option>
@@ -144,6 +156,11 @@ export default function Software() {
             Filtreyi temizle
           </button>
         )}
+        <SortControl
+          ordering={ordering}
+          options={SORT_OPTIONS}
+          onChange={(value) => set({ ordering: value })}
+        />
         <select
           aria-label="Sayfa başına kayıt"
           value={pageSize}
@@ -166,40 +183,36 @@ export default function Software() {
         <p className="empty">{filtered ? 'Filtreye uyan yazılım yok.' : 'Henüz yazılım yok.'}</p>
       ) : (
         <>
-        <table>
-          <thead>
-            <tr>
-              <SortableTh label="Ad" field="name" {...sortProps} />
-              <SortableTh label="Kategori" field="category" {...sortProps} />
-              <th>Skor birimi</th>
-              <th>Ekleyen</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td><TypeBadge type={s.category} /></td>
-                <td>{s.score_unit || <Dim />}</td>
-                <td>{ownerLabel(s)}</td>
-                <td className="row-actions">
-                  {/* Düzenle/Sil yazılımı ekleyen kullanıcıya ve yöneticiye görünür */}
-                  {user && (user.is_staff || s.created_by === user.id) && (
-                    <>
-                      <button className="small" onClick={() => setFormOpen(s)}>
-                        Düzenle
-                      </button>
-                      <button className="small danger" onClick={() => handleDelete(s)}>
-                        Sil
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="software-list">
+          {list.map((s) => (
+            <li key={s.id} className={`software-row cat-${s.category.toLowerCase()}`}>
+              <span className="software-icon">
+                <CategoryIcon category={s.category} />
+              </span>
+              <div className="software-main">
+                <strong>{s.name}</strong>
+                <small className="sub">
+                  {s.score_unit ? `Skor birimi: ${s.score_unit}` : 'Skor birimi yok'}
+                </small>
+              </div>
+              <TypeBadge type={s.category} />
+              <span className="software-owner">{ownerLabel(s)}</span>
+              {/* Düzenle/Sil yazılımı ekleyen kullanıcıya ve yöneticiye görünür */}
+              <span className="software-actions">
+                {user && (user.is_staff || s.created_by === user.id) && (
+                  <>
+                    <button className="small" onClick={() => setFormOpen(s)}>
+                      Düzenle
+                    </button>
+                    <button className="small danger" onClick={() => handleDelete(s)}>
+                      Sil
+                    </button>
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
         <Pagination
           page={page}
           count={count}
