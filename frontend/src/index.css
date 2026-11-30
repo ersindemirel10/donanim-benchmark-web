@@ -992,3 +992,100 @@ td.num {
   color: #6b7280;
   font-size: 0.8em;
 }
+
+/* Sistemlerim: kart ızgarası */
+.build-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.build-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.build-card:hover {
+  border-color: #93c5fd;
+}
+
+.build-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.build-card-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.build-card-head a {
+  color: #1f2937;
+  text-decoration: none;
+}
+
+.build-card-head a:hover {
+  color: #2563eb;
+}
+
+.badge.ff {
+  flex-shrink: 0;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.build-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.build-parts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92em;
+}
+
+.build-parts .badge {
+  flex-shrink: 0;
+  min-width: 42px;
+  text-align: center;
+}
+
+.build-parts span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.build-meta {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.9em;
+}
+
+.build-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+  padding: 6px 16px;
+}

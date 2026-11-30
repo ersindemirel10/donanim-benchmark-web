@@ -291,10 +291,14 @@ class BuildListCreateView(generics.ListCreateAPIView):
         # Swagger şemayı oluştururken giriş yapılmış kullanıcı yoktur
         if getattr(self, 'swagger_fake_view', False):
             return SystemBuild.objects.none()
-        qs = SystemBuild.objects.filter(owner=self.request.user).prefetch_related('components')
+        qs = (
+            SystemBuild.objects.filter(owner=self.request.user)
+            .prefetch_related('components')
+            .annotate(runs_total=Count('runs', distinct=True), last_run=Max('runs__created_at'))
+        )
         qs = filtering.choice(qs, self.request, 'form_factor', SystemBuild.FormFactor.values)
         qs = filtering.search(qs, self.request, ['name', 'description'])
-        return filtering.order(qs, self.request, BUILD_ORDER_FIELDS, ['id'])
+        return filtering.order(qs, self.request, BUILD_ORDER_FIELDS, ['-id'])
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

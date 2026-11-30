@@ -2,9 +2,19 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api.js'
 import Pagination from '../Pagination.jsx'
-import SortableTh from '../SortableTh.jsx'
+import TypeBadge from '../TypeBadge.jsx'
 import { useListQuery } from '../useListQuery.js'
 import BuildForm from './BuildForm.jsx'
+
+const TYPE_ORDER = { CPU: 0, GPU: 1, RAM: 2 }
+const dateText = (iso) => new Date(iso).toLocaleDateString('tr-TR')
+
+// Kart üzerinde parçalar CPU, GPU, RAM sırasıyla gösterilir
+function sortedParts(build) {
+  return [...build.component_details].sort(
+    (a, b) => (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9) || a.id - b.id
+  )
+}
 
 export default function Builds() {
   // Filtre, sıralama ve sayfa adres çubuğunda tutulur; liste sunucudan sayfa sayfa gelir
@@ -76,7 +86,6 @@ export default function Builds() {
   }
 
   const filtered = Boolean(get('form_factor') || get('search'))
-  const sortProps = { ordering, onSort: (value) => set({ ordering: value }) }
 
   return (
     <div>
@@ -118,6 +127,16 @@ export default function Builds() {
           </button>
         )}
         <select
+          aria-label="Sıralama"
+          value={ordering}
+          onChange={(e) => set({ ordering: e.target.value })}
+        >
+          <option value="">En yeni önce</option>
+          <option value="created_at">En eski önce</option>
+          <option value="name">Ad (A-Z)</option>
+          <option value="-name">Ad (Z-A)</option>
+        </select>
+        <select
           aria-label="Sayfa başına kayıt"
           value={pageSize}
           onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
@@ -143,37 +162,48 @@ export default function Builds() {
         </p>
       ) : (
         <>
-        <table>
-          <thead>
-            <tr>
-              <SortableTh label="Ad" field="name" {...sortProps} />
-              <SortableTh label="Tür" field="form_factor" {...sortProps} />
-              <th>Parça sayısı</th>
-              <SortableTh label="Eklenme" field="created_at" {...sortProps} />
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {builds.map((b) => (
-              <tr key={b.id}>
-                <td>
+        <div className="build-grid">
+          {builds.map((b) => (
+            <article key={b.id} className="build-card">
+              <div className="build-card-head">
+                <h3>
                   <Link to={`/builds/${b.id}`}>{b.name}</Link>
-                </td>
-                <td>{b.form_factor}</td>
-                <td>{b.components.length}</td>
-                <td>{new Date(b.created_at).toLocaleDateString('tr-TR')}</td>
-                <td className="row-actions">
-                  <Link className="small-link" to={`/builds/${b.id}`}>
-                    Detay
-                  </Link>
-                  <button className="small danger" onClick={() => handleDelete(b)}>
-                    Sil
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </h3>
+                <span className="badge ff">{b.form_factor}</span>
+              </div>
+
+              {b.component_details.length === 0 ? (
+                <p className="dim">Parça eklenmemiş</p>
+              ) : (
+                <ul className="build-parts">
+                  {sortedParts(b).map((c) => (
+                    <li key={c.id}>
+                      <TypeBadge type={c.type} />
+                      <span>{c.brand} {c.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <p className="build-meta">
+                {b.runs_count > 0 ? (
+                  <>
+                    <strong>{b.runs_count}</strong> test, son test {dateText(b.last_run_at)}
+                  </>
+                ) : (
+                  <span className="dim">Henüz test yok</span>
+                )}
+              </p>
+
+              <div className="build-card-actions">
+                <Link className="btn" to={`/builds/${b.id}`}>Aç</Link>
+                <button className="small danger" onClick={() => handleDelete(b)}>
+                  Sil
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
         <Pagination
           page={page}
           count={count}

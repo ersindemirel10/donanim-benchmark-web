@@ -111,7 +111,7 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 | Metot | Adres | Açıklama |
 |-------|-------|----------|
 | GET, POST | `/builds/` | Kendi sistemlerini listele / ekle |
-| GET, PUT, PATCH, DELETE | `/builds/{id}/` | Tek sistem. Cevapta `components` (parça id'leri, yazılırken de bu kullanılır) ve salt okunur `component_details` (parçaların tam bilgisi) bulunur |
+| GET, PUT, PATCH, DELETE | `/builds/{id}/` | Tek sistem. Cevapta `components` (parça id'leri, yazılırken de bu kullanılır) salt okunur `component_details` (parçaların tam bilgisi), `runs_count` (test sayısı) ve `last_run_at` (son testin zamanı, test yoksa `null`) bulunur |
 | GET | `/builds/{id}/compare/?software={id}` | Seçilen yazılım için ayar profillerini kıyasla (`software` zorunlu) |
 
 **Ayar profilleri ve test sonuçları** (sistemin sahibine açık)
@@ -131,7 +131,7 @@ Hepsinin başında `/api` var. Tam liste ve canlı deneme için Swagger sayfası
 
 ### Sayfalama, filtreleme ve sıralama
 
-Parça, yazılım, sistem ve test listeleri sayfalıdır ve cevap `{count, next, previous, results}` biçimindedir. Sistemin profil listesi sayfalanmaz (sistem başına az sayıda olur ve test formundaki açılır liste hepsini ister). Filtre, arama ve sıralama sorgu parametresiyle yapılır, hepsi backend'de uygulanır; geçersiz değer `400` döner.
+Parça, yazılım, sistem ve test listeleri sayfalıdır ve cevap `{count, next, previous, results}` biçimindedir. Sistemin profil listesi sayfalanmaz (sistem başına az sayıda olur ve test formundaki açılır liste hepsini ister). Filtre, arama ve sıralama sorgu parametresiyle yapılır, hepsi backend'de uygulanır; geçersiz değer `400` döner. Sistem listesi varsayılan olarak en yeni önce, test listesi de en yeni önce gelir.
 
 | Parametre | Her listede | Açıklama |
 |-----------|-------------|----------|

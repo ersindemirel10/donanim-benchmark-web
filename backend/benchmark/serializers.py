@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.db.models import Max
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
@@ -84,14 +85,27 @@ class BuildSerializer(serializers.ModelSerializer):
     # Okuma için parçaların tam bilgisi. Frontend, sistemin parçalarını göstermek için
     # tüm parça kataloğunu çekmek zorunda kalmaz (katalog büyük ve sayfalı).
     component_details = ComponentSerializer(source='components', many=True, read_only=True)
+    # Sistem kartları için: test sayısı ve son testin zamanı. Liste uçları bunları annotate
+    # ile tek sorguda getirir; tek kayıt uçlarında (detay, ekleme) burada hesaplanır.
+    runs_count = serializers.SerializerMethodField()
+    last_run_at = serializers.SerializerMethodField()
 
     class Meta:
         model = SystemBuild
         fields = [
             'id', 'name', 'form_factor', 'description', 'owner',
-            'components', 'component_details', 'created_at',
+            'components', 'component_details', 'created_at', 'runs_count', 'last_run_at',
         ]
         read_only_fields = ['id', 'owner', 'created_at']  # owner giriş yapan kullanıcıdan alınır
+
+    def get_runs_count(self, obj) -> int:
+        if hasattr(obj, 'runs_total'):
+            return obj.runs_total
+        return obj.runs.count()
+
+    def get_last_run_at(self, obj) -> str | None:
+        last = obj.last_run if hasattr(obj, 'last_run') else obj.runs.aggregate(m=Max('created_at'))['m']
+        return serializers.DateTimeField().to_representation(last) if last else None
 
 
 class ProfileSerializer(serializers.ModelSerializer):
