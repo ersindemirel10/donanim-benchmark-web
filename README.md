@@ -25,7 +25,7 @@ donanim-benchmark-web/
 │   └── src/
 │       ├── api.js       # Backend istekleri, token ekleme ve yenileme, hata mesajları
 │       ├── auth/        # Oturum yönetimi ve korumalı sayfa
-│       └── pages/       # Sayfalar (giriş, hesabım, parçalar, sistemler, profiller, testler, kıyas)
+│       └── pages/       # Sayfalar (giriş, hesabım, parçalar, sistemler, profiller, testler, kıyas, yönetim)
 └── README.md
 ```
 
@@ -45,6 +45,8 @@ Sunucu açılınca Swagger sayfası: http://127.0.0.1:8000/api/docs/
 Not: `activate` komutundan sonra satırın başında `(venv)` yazmalı.
 
 **Demo verisi (isteğe bağlı):** Sayfalama ve filtrelemeyi bol veriyle görmek için `python manage.py seed_demo` çalıştır (varsayılan 1000 parça, ana demo sisteminde 300 test, 25 küçük sistem; `--components` ve `--runs` ile değişir). Veri `demo` kullanıcısına aittir (şifre `demo12345`), diğer kullanıcıların verisine dokunmaz. Silip yeniden üretmek için `--reset`, onay sorulmasın diye `--yes` eklenir.
+
+**Yönetici hesabı oluşturma:** Yönetici, `is_staff` işaretli kullanıcıdır. İlk yöneticiyi `python manage.py createsuperuser` ile oluştur, sonra arayüzden bu kullanıcıyla giriş yap; menüde **Yönetim** sayfası görünür. Sonraki yöneticileri, Yönetim sayfasındaki Kullanıcılar sekmesinden "Yönetici" kutusunu işaretleyerek yapabilirsin.
 
 ### Frontend
 
@@ -66,9 +68,12 @@ Backend CORS ayarı sadece `localhost:5173` ve `127.0.0.1:5173` için açık, o 
 - Parçalar: Parça eklerken marka popüler markalardan seçilir (CPU: Intel/AMD, GPU: NVIDIA/AMD/Intel, RAM: Corsair/G.Skill/Kingston/Crucial; listede yoksa "Diğer"). Herkes görebilir, giriş yapan ekleyebilir, düzenle/sil sadece parçayı ekleyen kullanıcıya ve yöneticiye görünür.
 - Yazılımlar: benchmark yazılımı listesi; test eklerken yazılım bu listeden seçilir. Düzenle/sil sadece ekleyen kullanıcıya ve yöneticiye görünür, hazır (sahipsiz) kayıtları sadece yönetici değiştirebilir.
 - Parça formu türe göre değişir: örneğin RAM için çekirdek/TDP/sıcaklık sorulmaz, bellek türü (DDR4/DDR5), hız, bellek ve CL sorulur. RAM'in model adı bu özelliklerden otomatik oluşturulur (örn. `DDR5-6000 CL30 16GB`).
-- Sistemler: liste, ekleme (parça seçerek), detay, düzenleme, silme.
+- Sistemler: kart görünümlü liste (parça rozetleri, test sayısı, son test), arama, sıralama ve sayfalama; ekleme (parça seçerek), detay, düzenleme, silme.
 - Sistem detayında sekmeler: Genel, Profiller, Testler, Kıyas. Kıyas sekmesinde önce yazılım seçilir (varsayılan: sistemin en çok test ettiği yazılım).
-- Testlerde throttle olanlar kırmızı işaretlenir ve sebebi gösterilir. Test sonucunda sadece not düzenlenebilir.
+- Testlerde throttle olanlar kırmızı işaretlenir ve sebebi gösterilir. CPU/GPU sıcaklığının yanındaki nokta, değerin parçanın maks. sıcaklığına oranını gösterir (%85 altı yeşil, %85–95 sarı, %95 ve üstü kırmızı). Test sonucunda sadece not düzenlenebilir.
+- Kıyas sekmesinde profiller, seçilen yazılımın ortalama skoruna göre yatay çubuklarla karşılaştırılır.
+- Parça, yazılım, sistem ve test listelerinde arama, filtre, sıralama ve sayfalama vardır; durum adres çubuğunda tutulur (sayfa yenilenince veya link paylaşılınca korunur).
+- Yönetim (sadece yöneticide görünür): Özet sekmesinde kullanıcı, parça, yazılım, sistem ve test sayıları, throttle oranı, en çok test edilen yazılımlar ve son kayıt olanlar; Kullanıcılar sekmesinde arama/filtre, kullanıcı düzenleme (yönetici yapma, pasifleştirme) ve silme. Yöneticiler ayrıca herkesin parça ve yazılımını düzenleyip silebilir.
 - API'nin döndürdüğü hata mesajları (400, 401, 403, 404, 409) ve başarı mesajları ekranda gösterilir.
 
 ## Veri modelleri
@@ -169,8 +174,11 @@ Dönen durum kodları: `200`, `201`, `204`, `400` (doğrulama hatası), `401` (g
 - Profil silinirse o profile ait testler silinmez, profilsiz kalır.
 - Giriş denemelerine hız sınırı (throttling) yoktur.
 - Kıyas sekmesi, hangi yazılımlarla kaç test yapıldığını bulmak için sistemin testlerini 100'erlik sayfalarla sırayla okur. Yüzlerce test için sorun olmaz, ama binlerce testte istek sayısı artar; kalıcı çözüm bu özeti veren küçük bir backend ucu olurdu.
+- Arayüz masaüstü ekranlar için tasarlandı. Dar ekranlarda menü satırlara sarılır ama parça, yazılım ve test tabloları yatay taşabilir.
+- Listeleri çeken sayfalarda istek/yükleme/hata kodu benzer şekilde tekrar ediyor; ödev boyutunda sade kalsın diye ortak bir veri katmanına (React Query gibi) taşınmadı.
+- Silme onayı tarayıcının `window.confirm` penceresiyle yapılıyor.
 - Kendi isteğinle çıkış yaptıktan sonra tarayıcının geri tuşuyla korumalı bir sayfaya dönersen, girişten sonra o sayfaya değil ana sayfaya gidilir.
 
 ## Durum
 
-Backend ve React arayüzü tamamlandı. Ödevdeki tüm özellikler (kayıt/giriş, yetkilendirme, 5 varlık için CRUD, hata/başarı mesajları, oturum yönetimi) arayüzden de kullanılabiliyor.
+Backend ve React arayüzü tamamlandı. Ödevdeki tüm özellikler (kayıt/giriş, yetkilendirme, 5 varlık için CRUD, hata/başarı mesajları, oturum yönetimi) ve hocanın istediği geliştirmeler (sayfalama, filtreleme/sıralama, yönetici paneli, yenilenmiş arayüz) arayüzden de kullanılabiliyor.
