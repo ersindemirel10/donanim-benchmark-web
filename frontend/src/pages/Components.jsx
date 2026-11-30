@@ -87,6 +87,14 @@ export default function Components() {
 
   // formOpen: false = kapalı, 'new' = yeni parça, nesne = düzenlenen parça
   const [formOpen, setFormOpen] = useState(false)
+  // Her "Düzenle"/"Yeni" tıklamasında form sıfırdan açılsın (reddedilen eski değer kalmasın)
+  const [formNonce, setFormNonce] = useState(0)
+  function openForm(target) {
+    setError('')
+    setSuccess('')
+    setFormNonce((n) => n + 1)
+    setFormOpen(target)
+  }
 
   // Listeyi yeniden çekmek için bu sayacı artırırız (kayıt/silme sonrası)
   const [reloadKey, setReloadKey] = useState(0)
@@ -151,7 +159,7 @@ export default function Components() {
       <div className="page-header">
         <h2>Parçalar</h2>
         {user && !formOpen && (
-          <button className="btn" onClick={() => setFormOpen('new')}>
+          <button className="btn" onClick={() => openForm('new')}>
             Yeni Parça
           </button>
         )}
@@ -163,7 +171,7 @@ export default function Components() {
 
       {formOpen && (
         <ComponentForm
-          key={formOpen === 'new' ? 'new' : formOpen.id}
+          key={`${formOpen === 'new' ? 'new' : formOpen.id}-${formNonce}`}
           component={formOpen === 'new' ? null : formOpen}
           onSaved={handleSaved}
           onCancel={() => setFormOpen(false)}
@@ -257,7 +265,7 @@ export default function Components() {
                 {/* Düzenle/Sil parçayı ekleyen kullanıcıya ve yöneticiye görünür */}
                 {canEdit && (
                   <div className="component-card-actions">
-                    <button className="small" onClick={() => setFormOpen(c)}>
+                    <button className="small" onClick={() => openForm(c)}>
                       Düzenle
                     </button>
                     <button className="small danger" onClick={() => handleDelete(c)}>

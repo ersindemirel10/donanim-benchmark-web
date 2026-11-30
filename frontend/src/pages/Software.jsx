@@ -32,6 +32,14 @@ export default function Software() {
 
   // formOpen: false = kapalı, 'new' = yeni yazılım, nesne = düzenlenen yazılım
   const [formOpen, setFormOpen] = useState(false)
+  // Her "Düzenle"/"Yeni" tıklamasında form sıfırdan açılsın (reddedilen eski değer kalmasın)
+  const [formNonce, setFormNonce] = useState(0)
+  function openForm(target) {
+    setError('')
+    setSuccess('')
+    setFormNonce((n) => n + 1)
+    setFormOpen(target)
+  }
 
   // Listeyi yeniden çekmek için bu sayacı artırırız (kayıt/silme sonrası)
   const [reloadKey, setReloadKey] = useState(0)
@@ -103,7 +111,7 @@ export default function Software() {
       <div className="page-header">
         <h2>Benchmark Yazılımları</h2>
         {user && !formOpen && (
-          <button className="btn" onClick={() => setFormOpen('new')}>
+          <button className="btn" onClick={() => openForm('new')}>
             Yeni Yazılım
           </button>
         )}
@@ -121,7 +129,7 @@ export default function Software() {
 
       {formOpen && (
         <SoftwareForm
-          key={formOpen === 'new' ? 'new' : formOpen.id}
+          key={`${formOpen === 'new' ? 'new' : formOpen.id}-${formNonce}`}
           software={formOpen === 'new' ? null : formOpen}
           onSaved={handleSaved}
           onCancel={() => setFormOpen(false)}
@@ -201,7 +209,7 @@ export default function Software() {
               <span className="software-actions">
                 {user && (user.is_staff || s.created_by === user.id) && (
                   <>
-                    <button className="small" onClick={() => setFormOpen(s)}>
+                    <button className="small" onClick={() => openForm(s)}>
                       Düzenle
                     </button>
                     <button className="small danger" onClick={() => handleDelete(s)}>
