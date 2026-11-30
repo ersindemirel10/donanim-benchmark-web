@@ -75,8 +75,7 @@ export default function CompareTab({ buildId }) {
   // Seçilen yazılımın cevabı henüz gelmediyse (ya da eski yazılımın cevabı duruyorsa) bekle
   const ready = data && String(data.software_id) === String(activeId)
   const rows = ready ? data.rows : []
-  const unit = ready && data.score_unit ? ` (${data.score_unit})` : ''
-  const show = (v) => (v === null || v === undefined ? '-' : v)
+  const unit = ready ? data.score_unit : ''
 
   // Backend satırları ortalama skora göre azalan sırada verir: ilk satırın skoru en yüksektir.
   // Eşit skorlu birden fazla profil olabilir, rozet hepsine gösterilir.
@@ -96,59 +95,44 @@ export default function CompareTab({ buildId }) {
           ))}
         </select>
       </label>
-      <p className="hint">
-        Testler seçilen yazılım için profile göre gruplanır. Farklı yazılımların skorları
-        birbirine karıştırılmaz.
-      </p>
-
       {!ready ? (
         <p>Yükleniyor...</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Profil</th>
-              <th>Test sayısı</th>
-              <th>Ort. skor{unit}</th>
-              <th>Maks. CPU °C</th>
-              <th>Maks. GPU °C</th>
-              <th>Throttle</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.profile_id ?? 'none'}>
-                <td>
-                  {r.profile_name ?? 'Profilsiz'}
-                  {r.avg_score === bestScore && rows.length > 1 && (
-                    <span className="badge ok best">En yüksek ort. skor</span>
-                  )}
-                </td>
-                <td>{r.run_count}</td>
-                <td>
-                  {r.avg_score}
-                  <div className="bar">
-                    <div
-                      className="bar-fill"
-                      style={{ width: `${bestScore > 0 ? (r.avg_score / bestScore) * 100 : 0}%` }}
-                    />
-                  </div>
-                </td>
-                <td>{show(r.max_cpu_temp)}</td>
-                <td>{show(r.max_gpu_temp)}</td>
-                <td>
+        <ul className="compare-list">
+          {rows.map((r) => {
+            const name = r.profile_name ?? 'Profilsiz'
+            const pct = bestScore > 0 ? (r.avg_score / bestScore) * 100 : 0
+            const best = r.avg_score === bestScore && rows.length > 1
+            return (
+              <li key={r.profile_id ?? 'none'}>
+                <div className="compare-head">
+                  <strong>{name}</strong>
+                  {best && <span className="badge ok">En yüksek</span>}
+                  <span className="compare-score">
+                    {r.avg_score} <span className="dim">{unit}</span>
+                  </span>
+                </div>
+                <div
+                  className="compare-track"
+                  role="img"
+                  aria-label={`${name}: ortalama skor ${r.avg_score}, en yüksek skorun yüzde ${Math.round(pct)} kadarı`}
+                >
+                  <div className={best ? 'compare-fill best' : 'compare-fill'} style={{ width: `${pct}%` }} />
+                </div>
+                <p className="compare-meta">
+                  <span>{r.run_count} test</span>
+                  {r.max_cpu_temp != null && <span>CPU maks. {r.max_cpu_temp} °C</span>}
+                  {r.max_gpu_temp != null && <span>GPU maks. {r.max_gpu_temp} °C</span>}
                   {r.throttled_count > 0 ? (
-                    <span className="badge bad">
-                      {r.throttled_count} / {r.run_count}
-                    </span>
+                    <span className="badge bad">Throttle {r.throttled_count} / {r.run_count}</span>
                   ) : (
-                    <span className="badge ok">0 / {r.run_count}</span>
+                    <span className="badge ok">Throttle yok</span>
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </p>
+              </li>
+            )
+          })}
+        </ul>
       )}
     </div>
   )
