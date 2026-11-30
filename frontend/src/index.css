@@ -17,7 +17,7 @@ h2 {
 }
 
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #c2410c;
   outline-offset: 2px;
 }
 
@@ -27,7 +27,7 @@ h2 {
   flex-wrap: wrap;
   gap: 4px 6px;
   padding: 8px 24px;
-  background: #1f2937;
+  background: #111827;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -49,8 +49,8 @@ h2 {
 /* Aktif sayfa: turuncu "hap" */
 .navbar a.active {
   color: #fff;
-  background: rgba(249, 115, 22, 0.2);
-  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(249, 115, 22, 0.45);
+  border-color: rgba(249, 115, 22, 0.8);
 }
 
 .navbar .brand {
@@ -160,7 +160,7 @@ form textarea {
 
 button[type='submit'],
 .btn {
-  background: #2563eb;
+  background: #c2410c;
   color: #fff;
   border: none;
   padding: 9px 18px;
@@ -188,12 +188,12 @@ form input[type='radio'],
 }
 
 a {
-  color: #2563eb;
+  color: #c2410c;
 }
 
 button[type='submit']:hover:not(:disabled),
 .btn:hover {
-  background: #1d4ed8;
+  background: #9a3412;
 }
 
 button[type='submit']:disabled {
@@ -408,8 +408,8 @@ label.check input {
 }
 
 .tab.active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: #c2410c;
+  border-bottom-color: #c2410c;
   font-weight: bold;
 }
 
@@ -465,7 +465,7 @@ tr.throttled-row {
 
 .bar-fill {
   height: 100%;
-  background: #2563eb;
+  background: #c2410c;
   border-radius: 3px;
 }
 
@@ -566,16 +566,16 @@ button[type='submit'].danger {
 .home-btn {
   display: inline-block;
   padding: 10px 20px;
-  border: 1px solid #2563eb;
+  border: 1px solid #c2410c;
   border-radius: 6px;
-  background: #2563eb;
+  background: #c2410c;
   color: #fff;
   text-decoration: none;
   font-weight: 600;
 }
 
 .home-btn:hover {
-  background: #1d4ed8;
+  background: #9a3412;
 }
 
 .home-btn-ghost {
@@ -824,7 +824,7 @@ form .sort-control {
   display: inline-block;
   min-width: 1.2em;
   font-size: 0.8em;
-  color: #2563eb;
+  color: #c2410c;
 }
 
 .pagination {
@@ -858,8 +858,8 @@ form .sort-control {
 }
 
 .pagination-buttons button.page-current {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #c2410c;
+  border-color: #c2410c;
   color: #fff;
 }
 
@@ -1024,7 +1024,7 @@ form .sort-control {
 .rank-bar span {
   display: block;
   height: 100%;
-  background: #2563eb;
+  background: #c2410c;
 }
 
 .rank-count {
@@ -1305,7 +1305,7 @@ td.num {
 }
 
 .build-card:hover {
-  border-color: #93c5fd;
+  border-color: #fdba74;
 }
 
 .build-card-head {
@@ -1327,7 +1327,7 @@ td.num {
 }
 
 .build-card-head a:hover {
-  color: #2563eb;
+  color: #c2410c;
 }
 
 .badge.ff {
@@ -1513,12 +1513,12 @@ tr.throttled-row td.temp {
 
 .compare-fill {
   height: 100%;
-  background: #93c5fd;
+  background: #fdba74;
   border-radius: 7px;
 }
 
 .compare-fill.best {
-  background: #2563eb;
+  background: #c2410c;
 }
 
 .compare-meta {
@@ -1581,7 +1581,7 @@ form.card h3 {
   padding: 14px 18px;
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-left: 4px solid #f97316;
+  border-left: 4px solid #c2410c;
   border-radius: 10px;
 }
 
@@ -1626,7 +1626,7 @@ form.card h3 {
 }
 
 .dash-name:hover {
-  color: #2563eb;
+  color: #c2410c;
 }
 
 .dash-list .badge {
@@ -1644,7 +1644,7 @@ form.card h3 {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: #2563eb;
+  background: #c2410c;
 }
 
 .dash-count {
