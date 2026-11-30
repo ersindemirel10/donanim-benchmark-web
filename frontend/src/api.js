@@ -32,6 +32,46 @@ export class ApiError extends Error {
   }
 }
 
+// Alan hatalarında ham alan adı (örn. "boost_clock_mhz") yerine okunur etiket gösterilir
+const FIELD_LABELS = {
+  username: 'Kullanıcı adı',
+  email: 'E-posta',
+  password: 'Şifre',
+  old_password: 'Eski şifre',
+  new_password: 'Yeni şifre',
+  type: 'Tür',
+  brand: 'Marka',
+  name: 'Ad',
+  cores: 'Çekirdek',
+  base_clock_mhz: 'Baz saat',
+  boost_clock_mhz: 'Boost saat',
+  tdp_w: 'TDP',
+  max_temp_c: 'Maks. sıcaklık',
+  memory_gb: 'Bellek',
+  memory_type: 'Bellek türü',
+  cas_latency: 'CL',
+  category: 'Kategori',
+  score_unit: 'Skor birimi',
+  form_factor: 'Form',
+  description: 'Açıklama',
+  components: 'Parçalar',
+  cpu_undervolt_mv: 'CPU undervolt',
+  gpu_undervolt_mv: 'GPU undervolt',
+  power_limit_w: 'Güç limiti',
+  fan_profile: 'Fan profili',
+  notes: 'Not',
+  software: 'Yazılım',
+  profile: 'Profil',
+  score: 'Skor',
+  max_cpu_temp_c: 'CPU maks. sıcaklık',
+  max_gpu_temp_c: 'GPU maks. sıcaklık',
+  avg_cpu_clock_mhz: 'CPU ort. saat',
+  avg_gpu_clock_mhz: 'GPU ort. saat',
+  ambient_temp_c: 'Ortam sıcaklığı',
+  is_active: 'Aktif',
+  is_staff: 'Yönetici',
+}
+
 // {"detail": "..."} veya {"alan": ["hata1", "hata2"]} gibi cevapları tek metne çevirir
 function readableMessage(data, status) {
   if (!data) return `Beklenmeyen bir hata oluştu (${status}).`
@@ -39,7 +79,11 @@ function readableMessage(data, status) {
   if (data.detail) return data.detail
   const lines = Object.entries(data).map(([field, errors]) => {
     const text = Array.isArray(errors) ? errors.join(' ') : String(errors)
-    return `${field}: ${text}`
+    if (field === 'non_field_errors') return text
+    const label = FIELD_LABELS[field] ?? field
+    // Mesaj zaten etiketle başlıyorsa ("Güç limiti 0'dan büyük olmalı.") tekrar yazma
+    if (text.toLowerCase().startsWith(label.toLowerCase())) return text
+    return `${label}: ${text}`
   })
   return lines.join('\n')
 }

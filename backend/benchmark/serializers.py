@@ -116,6 +116,13 @@ class ProfileSerializer(serializers.ModelSerializer):
             'power_limit_w', 'fan_profile', 'notes',
         ]
         read_only_fields = ['id', 'build']  # build adresten (URL) alınır
+        # Negatif ve 0 için aynı, anlaşılır mesaj
+        extra_kwargs = {
+            'power_limit_w': {
+                'min_value': 1,
+                'error_messages': {'min_value': "Güç limiti 0'dan büyük olmalı."},
+            },
+        }
 
     def _check_undervolt(self, value):
         if value is not None and not (-250 <= value <= 0):
@@ -128,17 +135,23 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate_gpu_undervolt_mv(self, value):
         return self._check_undervolt(value)
 
-    def validate_power_limit_w(self, value):
-        if value is not None and value <= 0:
-            raise serializers.ValidationError("Güç limiti 0'dan büyük olmalı.")
-        return value
-
 
 class SoftwareSerializer(serializers.ModelSerializer):
     class Meta:
         model = BenchmarkSoftware
         fields = ['id', 'name', 'category', 'score_unit', 'created_by']
         read_only_fields = ['id', 'created_by']  # created_by giriş yapan kullanıcıdan alınır
+        # Varsayılan mesaj ham model adını içerir ("Bu name alanına sahip ..."), o yüzden kendi mesajımız
+        extra_kwargs = {
+            'name': {
+                'validators': [
+                    UniqueValidator(
+                        queryset=BenchmarkSoftware.objects.all(),
+                        message='Bu adla bir yazılım zaten var.',
+                    )
+                ]
+            },
+        }
 
 
 class RunSerializer(serializers.ModelSerializer):
