@@ -223,7 +223,7 @@ export default function RunsTab({ buildId, limits = {} }) {
           value={pageSize}
           onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
         >
-          {[10, 20, 50, 100].map((n) => (
+          {[5, 10, 20, 50, 100].map((n) => (
             <option key={n} value={n}>{n} / sayfa</option>
           ))}
         </select>
