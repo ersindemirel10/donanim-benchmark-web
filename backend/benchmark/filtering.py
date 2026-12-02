@@ -43,7 +43,7 @@ def int_range(queryset, request, fields):
             if not value:
                 continue
             if not value.isdigit():
-                raise ValidationError({name: 'Sayı olmalı.'})
+                raise ValidationError({name: 'Sıfır veya pozitif bir tam sayı olmalı.'})
             queryset = queryset.filter(**{f'{field}__{lookup}': int(value)})
     return queryset
 
