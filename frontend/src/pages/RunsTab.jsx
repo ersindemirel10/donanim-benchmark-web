@@ -3,6 +3,7 @@ import { api } from '../api.js'
 import Pagination from '../Pagination.jsx'
 import SortableTh from '../SortableTh.jsx'
 import SortControl from '../SortControl.jsx'
+import ResultCount from '../ResultCount.jsx'
 import { defaultSort } from '../sortOptions.js'
 import { useListQuery } from '../useListQuery.js'
 import { useScrollIntoView } from '../useScrollIntoView.js'
@@ -33,6 +34,7 @@ export default function RunsTab({ buildId, limits = {} }) {
 
   const [runs, setRuns] = useState([])
   const [count, setCount] = useState(0)
+  const [loadedKey, setLoadedKey] = useState('') // sonuçların geldiği istek (adres + yenileme sayacı)
   const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [profiles, setProfiles] = useState([])
   const [softwareList, setSoftwareList] = useState([])
@@ -69,6 +71,7 @@ export default function RunsTab({ buildId, limits = {} }) {
         if (ignore) return
         setRuns(data.results)
         setCount(data.count)
+        setLoadedKey(`${queryString}|${reloadKey}`)
         setOutOfRange(false)
         setError('')
       })
@@ -191,59 +194,72 @@ export default function RunsTab({ buildId, limits = {} }) {
         </form>
       )}
 
-      <div className="filters">
-        <select
-          aria-label="Yazılım"
-          value={get('software')}
-          onChange={(e) => set({ software: e.target.value })}
-        >
-          <option value="">Tüm yazılımlar</option>
-          {softwareList.map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Profil"
-          value={get('profile')}
-          onChange={(e) => set({ profile: e.target.value })}
-        >
-          <option value="">Tüm profiller</option>
-          {profiles.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </select>
-        <label className="inline-label">
-          <input
-            type="checkbox"
-            checked={get('throttled') === 'true'}
-            onChange={(e) => set({ throttled: e.target.checked ? 'true' : '' })}
-          />
-          Sadece throttle
-        </label>
-        {filtered && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => set({ software: '', profile: '', throttled: '' })}
+      <div className="toolbar">
+        <div className="toolbar-row">
+          <select
+            aria-label="Yazılım"
+            className={get('software') ? 'is-set' : ''}
+            value={get('software')}
+            onChange={(e) => set({ software: e.target.value })}
           >
-            Filtreyi temizle
-          </button>
-        )}
-        <SortControl
-          ordering={SORT.current(ordering)}
-          options={SORT_OPTIONS}
-          onChange={(value) => set({ ordering: SORT.fromControl(value) })}
-        />
-        <select
-          aria-label="Sayfa başına kayıt"
-          value={pageSize}
-          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
-        >
-          {[5, 10, 20, 50, 100].map((n) => (
-            <option key={n} value={n}>{n} / sayfa</option>
-          ))}
-        </select>
+            <option value="">Tüm yazılımlar</option>
+            {softwareList.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Profil"
+            className={get('profile') ? 'is-set' : ''}
+            value={get('profile')}
+            onChange={(e) => set({ profile: e.target.value })}
+          >
+            <option value="">Tüm profiller</option>
+            {profiles.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          <label className="inline-label toolbar-check">
+            <input
+              type="checkbox"
+              checked={get('throttled') === 'true'}
+              onChange={(e) => set({ throttled: e.target.checked ? 'true' : '' })}
+            />
+            Sadece throttle
+          </label>
+          {filtered && (
+            <button
+              type="button"
+              className="toolbar-clear toolbar-clear-inline"
+              onClick={() => set({ software: '', profile: '', throttled: '' })}
+            >
+              Filtreyi temizle
+            </button>
+          )}
+          <div className="toolbar-end">
+            <SortControl
+              ordering={SORT.current(ordering)}
+              options={SORT_OPTIONS}
+              onChange={(value) => set({ ordering: SORT.fromControl(value) })}
+            />
+            <select
+              aria-label="Sayfa başına kayıt"
+              value={pageSize}
+              onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+            >
+              {[5, 10, 20, 50, 100].map((n) => (
+                <option key={n} value={n}>{n} / sayfa</option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
+
+      <ResultCount
+        count={count}
+        noun="test"
+        filtered={filtered}
+        ready={!loading && !outOfRange && loadedKey === `${queryString}|${reloadKey}`}
+      />
 
       {loading ? (
         <p>Yükleniyor...</p>

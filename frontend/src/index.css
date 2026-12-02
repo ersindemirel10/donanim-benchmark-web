@@ -1738,6 +1738,11 @@ form.card h3 {
   height: 38px;
   margin: 0;
   padding: 0 10px;
+  /* Çubuk <form> olmasa da (Testler) "form select" kuralı uygulanmaz; kutu aynı kalsın */
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
   font-size: 1em;
 }
 
@@ -1777,4 +1782,19 @@ form.card h3 {
 /* Arama Enter ile çalışır; tarayıcının "x" düğmesi aramayı kaldırmadığı için gizlenir */
 .toolbar-search input::-webkit-search-cancel-button {
   display: none;
+}
+
+/* Testler: tek satırlık araç çubuğu (arama yok); "Filtreyi temizle" filtrelerin hemen yanında durur */
+.toolbar .toolbar-clear-inline {
+  margin-left: 0;
+}
+
+.toolbar .toolbar-check {
+  margin: 0;
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+.toolbar .toolbar-check input {
+  margin: 0;
 }
