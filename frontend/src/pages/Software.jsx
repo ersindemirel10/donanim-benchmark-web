@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import Pagination from '../Pagination.jsx'
 import CategoryIcon from '../CategoryIcon.jsx'
 import SortControl from '../SortControl.jsx'
+import ToolbarSearch from '../ToolbarSearch.jsx'
+import ResultCount from '../ResultCount.jsx'
 import { useListQuery } from '../useListQuery.js'
 import TypeBadge from '../TypeBadge.jsx'
 import SoftwareForm from './SoftwareForm.jsx'
@@ -25,6 +27,7 @@ export default function Software() {
 
   const [list, setList] = useState([])
   const [count, setCount] = useState(0)
+  const [loadedKey, setLoadedKey] = useState('') // sonuçların geldiği istek (adres + yenileme sayacı)
   const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -53,6 +56,7 @@ export default function Software() {
         if (ignore) return
         setList(data.results)
         setCount(data.count)
+        setLoadedKey(`${queryString}|${reloadKey}`)
         setOutOfRange(false)
         setError('')
       })
@@ -136,49 +140,56 @@ export default function Software() {
         />
       )}
 
-      <form className="filters" onSubmit={handleSearch}>
-        <select
-          aria-label="Kategori"
-          value={get('category')}
-          onChange={(e) => set({ category: e.target.value })}
-        >
-          <option value="">Tüm kategoriler</option>
-          <option value="CPU">CPU</option>
-          <option value="GPU">GPU</option>
-          <option value="Genel">Genel</option>
-        </select>
-        {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
-        <input
-          key={get('search')}
-          name="search"
-          defaultValue={get('search')}
-          placeholder="Yazılım ara..."
-        />
-        <button type="submit" className="btn">Ara</button>
-        {filtered && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => set({ category: '', search: '' })}
+      <form className="toolbar" onSubmit={handleSearch}>
+        <div className="toolbar-row">
+          <ToolbarSearch value={get('search')} placeholder="Yazılım ara, Enter ile ara" />
+          <div className="toolbar-end">
+            <SortControl
+              ordering={ordering}
+              options={SORT_OPTIONS}
+              onChange={(value) => set({ ordering: value })}
+            />
+            <select
+              aria-label="Sayfa başına kayıt"
+              value={pageSize}
+              onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+            >
+              {[5, 10, 20, 50, 100].map((n) => (
+                <option key={n} value={n}>{n} / sayfa</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="toolbar-row toolbar-filters">
+          <select
+            aria-label="Kategori"
+            className={get('category') ? 'is-set' : ''}
+            value={get('category')}
+            onChange={(e) => set({ category: e.target.value })}
           >
-            Filtreyi temizle
-          </button>
-        )}
-        <SortControl
-          ordering={ordering}
-          options={SORT_OPTIONS}
-          onChange={(value) => set({ ordering: value })}
-        />
-        <select
-          aria-label="Sayfa başına kayıt"
-          value={pageSize}
-          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
-        >
-          {[5, 10, 20, 50, 100].map((n) => (
-            <option key={n} value={n}>{n} / sayfa</option>
-          ))}
-        </select>
+            <option value="">Tüm kategoriler</option>
+            <option value="CPU">CPU</option>
+            <option value="GPU">GPU</option>
+            <option value="Genel">Genel</option>
+          </select>
+          {filtered && (
+            <button
+              type="button"
+              className="toolbar-clear"
+              onClick={() => set({ category: '', search: '' })}
+            >
+              Filtreyi temizle
+            </button>
+          )}
+        </div>
       </form>
+
+      <ResultCount
+        count={count}
+        noun="yazılım"
+        filtered={filtered}
+        ready={!loading && !outOfRange && loadedKey === `${queryString}|${reloadKey}`}
+      />
 
       {loading ? (
         <p>Yükleniyor...</p>
