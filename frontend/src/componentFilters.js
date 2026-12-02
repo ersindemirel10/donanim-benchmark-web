@@ -32,12 +32,11 @@ const RAM_FILTERS = [
   ['cas_latency_max', 'CL', opts([16, 18, 30, 36], (v) => `CL ≤ ${v}`)],
 ]
 
-// "Tüm türler": her türde anlamlı olan filtreler
+// "Tüm türler": yalnızca üç türde de bulunan alanlar. Saat, CPU/GPU'da baz saat, RAM'de hızdır.
+// TDP, sıcaklık sınırı ve bellek her türde olmadığı için burada yok, tür seçilince çıkar.
 const COMMON_FILTERS = [
   BRAND(['Intel', 'AMD', 'NVIDIA', 'Corsair', 'G.Skill', 'Kingston', 'Crucial']),
-  ['memory_gb_min', 'Bellek', opts([8, 16, 32], (v) => `${v}+ GB`)],
-  TDP([65, 150, 250, 350]),
-  TEMP([85, 90, 95, 100]),
+  ['base_clock_mhz_min', 'Saat', opts([2000, 3000, 4000, 5000], (v) => `${v}+ MHz`)],
 ]
 
 const BY_TYPE = { CPU: CPU_FILTERS, GPU: GPU_FILTERS, RAM: RAM_FILTERS }
