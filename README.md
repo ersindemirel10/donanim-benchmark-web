@@ -73,7 +73,7 @@ Backend CORS ayarı sadece `localhost:5173` ve `127.0.0.1:5173` için açık, o 
 - Sistem detayında sekmeler: Genel, Profiller, Testler, Kıyas. Kıyas sekmesinde önce yazılım seçilir (varsayılan: sistemin en çok test ettiği yazılım).
 - Testlerde throttle olanlar kırmızı işaretlenir ve sebebi gösterilir. CPU/GPU sıcaklığının yanındaki nokta, değerin parçanın maks. sıcaklığına oranını gösterir (%85 altı yeşil, %85–95 sarı, %95 ve üstü kırmızı). Test sonucunda sadece not düzenlenebilir.
 - Kıyas sekmesinde profiller, seçilen yazılımın ortalama skoruna göre yatay çubuklarla karşılaştırılır.
-- Parça, yazılım, sistem ve test listelerinde arama, filtre, sıralama ve sayfalama vardır; durum adres çubuğunda tutulur (sayfa yenilenince veya link paylaşılınca korunur). Sıralamada alan seçilir, yön ↑/↓ düğmesiyle değişir; türe özgü alanlar (TDP, sıcaklık sınırı vb.) yalnızca tür seçiliyken sunulur. Kart görünümlü Parçalar ve Sistemler sayfalarında sayfa başına 12/24/48/96 kayıt seçilir (varsayılan 12, 2/3/4 sütunda son satır dolu kalır); diğer listelerde 5/10/20/50/100 (varsayılan 20; 5 ve 10, az kayıtla sayfalamayı göstermek için).
+- Parça, yazılım, sistem ve test listelerinde arama, filtre, sıralama ve sayfalama vardır; durum adres çubuğunda tutulur (sayfa yenilenince veya link paylaşılınca korunur). Sıralamada alan seçilir, yön ↑/↓ düğmesiyle değişir; türe özgü alanlar (TDP, sıcaklık sınırı vb.) yalnızca tür seçiliyken sunulur. Parçalar sayfasında ana filtre çubuğunun altında türe göre değişen ek filtre satırı vardır: tür seçilince o türe özel (CPU: marka, çekirdek, boost saat, TDP, sıcaklık sınırı; GPU: marka, VRAM, TDP, sıcaklık sınırı; RAM: marka, bellek türü, kapasite, hız, CL), "Tüm türler"de ortak olanlar (marka, bellek, TDP, sıcaklık sınırı). Tür değişince yeni türde olmayan filtreler temizlenir. Kart görünümlü Parçalar ve Sistemler sayfalarında sayfa başına 12/24/48/96 kayıt seçilir (varsayılan 12, 2/3/4 sütunda son satır dolu kalır); diğer listelerde 5/10/20/50/100 (varsayılan 20; 5 ve 10, az kayıtla sayfalamayı göstermek için).
 - Yönetim (sadece yöneticide görünür): Özet sekmesinde kullanıcı, parça, yazılım, sistem ve test sayıları, throttle oranı, en çok test edilen yazılımlar ve son kayıt olanlar; Kullanıcılar sekmesinde arama/filtre, kullanıcı düzenleme (yönetici yapma, pasifleştirme) ve silme. Yöneticiler ayrıca herkesin parça ve yazılımını düzenleyip silebilir.
 - API'nin döndürdüğü hata mesajları (400, 401, 403, 404, 409) ve başarı mesajları ekranda gösterilir.
 
@@ -144,7 +144,8 @@ Parça, yazılım, sistem ve test listeleri sayfalıdır ve cevap `{count, next,
 | `page`, `page_size` | Evet | Sayfa numarası; sayfa başına kayıt (API varsayılanı 20, en fazla 100; arayüz kart sayfalarında 12 ister) |
 | `ordering` | Evet | Sıralama alanı, tersi için başına `-` (örn. `-tdp_w`). İzin verilen alanlar Swagger'da yazar |
 | `search` | Parça, yazılım, sistem | Parça: marka/model. Yazılım: ad. Sistem: ad/açıklama |
-| `type`, `brand` | Parça | `CPU`/`GPU`/`RAM`; marka (harf duyarsız) |
+| `type`, `brand`, `memory_type` | Parça | `CPU`/`GPU`/`RAM`; marka (harf duyarsız); RAM bellek türü `DDR4`/`DDR5` |
+| `<alan>_min`, `<alan>_max` | Parça | Sayısal alanda alt/üst sınır (dahil): `cores`, `base_clock_mhz`, `boost_clock_mhz`, `tdp_w`, `max_temp_c`, `memory_gb`, `cas_latency` (örn. `tdp_w_max=95&memory_gb_min=8`). Alanı boş olan kayıtlar (RAM'in TDP'si gibi) sınır verilince elenir; sayı değilse `400` |
 | `category` | Yazılım | `CPU`/`GPU`/`Genel` |
 | `form_factor` | Sistem | `Laptop`/`Masaüstü` |
 | `software`, `profile`, `throttled` | Test | Yazılım id, profil id, `true`/`false` |

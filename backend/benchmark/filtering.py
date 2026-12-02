@@ -33,6 +33,21 @@ def integer(queryset, request, name, field=None):
     return queryset.filter(**{field or name: int(value)})
 
 
+def int_range(queryset, request, fields):
+    """?<alan>_min=N ve ?<alan>_max=N: sayısal alanda alt ve üst sınır (sınır değerleri dahil).
+    Sayı değilse 400. Alanı boş olan kayıtlar (örn. RAM'in TDP'si) sınır verilince elenir."""
+    for field in fields:
+        for suffix, lookup in (('min', 'gte'), ('max', 'lte')):
+            name = f'{field}_{suffix}'
+            value = _param(request, name)
+            if not value:
+                continue
+            if not value.isdigit():
+                raise ValidationError({name: 'Sayı olmalı.'})
+            queryset = queryset.filter(**{f'{field}__{lookup}': int(value)})
+    return queryset
+
+
 def boolean(queryset, request, name):
     """?name=true|false"""
     value = _param(request, name).lower()

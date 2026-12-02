@@ -5,6 +5,7 @@ import Pagination from '../Pagination.jsx'
 import { useListQuery } from '../useListQuery.js'
 import SortControl from '../SortControl.jsx'
 import { hasSortField } from '../sortOptions.js'
+import { clearedFilters, filterChangesForType, FILTER_PARAMS, filtersFor } from '../componentFilters.js'
 import TypeBadge, { Dim } from '../TypeBadge.jsx'
 import ComponentForm from './ComponentForm.jsx'
 
@@ -152,7 +153,7 @@ export default function Components() {
     set({ search: new FormData(e.currentTarget).get('search').trim() })
   }
 
-  const filtered = Boolean(get('type') || get('search'))
+  const filtered = Boolean(get('type') || get('search') || FILTER_PARAMS.some((p) => get(p)))
 
   return (
     <div>
@@ -185,7 +186,12 @@ export default function Components() {
           onChange={(e) => {
             const type = e.target.value
             // Seçili sıralama yeni türde yoksa varsayılana dön
-            set({ type, ordering: hasSortField(sortOptionsFor(type), ordering) ? ordering : '' })
+            // Yeni türde olmayan ek filtreler de temizlenir
+            set({
+              type,
+              ordering: hasSortField(sortOptionsFor(type), ordering) ? ordering : '',
+              ...filterChangesForType(type, get),
+            })
           }}
         >
           <option value="">Tüm türler</option>
@@ -193,6 +199,19 @@ export default function Components() {
           <option value="GPU">GPU</option>
           <option value="RAM">RAM</option>
         </select>
+        {filtersFor(get('type')).map(([param, label, options]) => (
+          <select
+            key={param}
+            aria-label={label}
+            value={get(param)}
+            onChange={(e) => set({ [param]: e.target.value })}
+          >
+            <option value="">{label}</option>
+            {options.map(([value, text]) => (
+              <option key={value} value={value}>{text}</option>
+            ))}
+          </select>
+        ))}
         {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
         <input
           key={get('search')}
@@ -205,7 +224,14 @@ export default function Components() {
           <button
             type="button"
             className="secondary"
-            onClick={() => set({ type: '', search: '', ordering: hasSortField(sortOptionsFor(''), ordering) ? ordering : '' })}
+            onClick={() =>
+              set({
+                type: '',
+                search: '',
+                ordering: hasSortField(sortOptionsFor(''), ordering) ? ordering : '',
+                ...clearedFilters(),
+              })
+            }
           >
             Filtreyi temizle
           </button>

@@ -165,6 +165,12 @@ COMPONENT_ORDER_FIELDS = [
     'tdp_w', 'max_temp_c', 'memory_gb',
 ]
 
+# Aralık filtresi alınan sayısal alanlar: ?tdp_w_max=95&memory_gb_min=8 gibi
+COMPONENT_RANGE_FIELDS = [
+    'cores', 'base_clock_mhz', 'boost_clock_mhz', 'tdp_w', 'max_temp_c', 'memory_gb',
+    'cas_latency',
+]
+
 
 @extend_schema(tags=['Components'])
 @extend_schema_view(
@@ -174,10 +180,19 @@ COMPONENT_ORDER_FIELDS = [
             OpenApiParameter('type', str, description='CPU, GPU veya RAM'),
             OpenApiParameter('brand', str, description='Marka (birebir, harf duyarsız)'),
             OpenApiParameter('search', str, description='Marka veya modelde arar'),
+            OpenApiParameter('memory_type', str, description='RAM bellek türü: DDR4 veya DDR5'),
             OpenApiParameter(
                 'ordering', str, description='Sıralama alanı, tersi için başına - koy. '
                 + ', '.join(COMPONENT_ORDER_FIELDS)
             ),
+            *[
+                OpenApiParameter(
+                    f'{field}_{suffix}', int,
+                    description=f'{field} alanı için {"alt" if suffix == "min" else "üst"} sınır (dahil)',
+                )
+                for field in COMPONENT_RANGE_FIELDS
+                for suffix in ('min', 'max')
+            ],
         ],
     )
 )
@@ -190,7 +205,9 @@ class ComponentListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         qs = Component.objects.all()
         qs = filtering.choice(qs, self.request, 'type', Component.Type.values)
+        qs = filtering.choice(qs, self.request, 'memory_type', Component.MemoryType.values)
         qs = filtering.iexact(qs, self.request, 'brand')
+        qs = filtering.int_range(qs, self.request, COMPONENT_RANGE_FIELDS)
         qs = filtering.search(qs, self.request, ['brand', 'name'])
         return filtering.order(qs, self.request, COMPONENT_ORDER_FIELDS, ['id'])
 
