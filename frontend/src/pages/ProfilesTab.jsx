@@ -81,13 +81,14 @@ export default function ProfilesTab({ buildId }) {
       ) : profiles.length === 0 ? (
         <p className="empty">Henüz profil yok. Örn. "Stok" ve "Undervolt -100" ekleyip testlerini kıyasla.</p>
       ) : (
+        <div className="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Ad</th>
-              <th>CPU mV</th>
-              <th>GPU mV</th>
-              <th>Güç (W)</th>
+              <th className="num">CPU mV</th>
+              <th className="num">GPU mV</th>
+              <th className="num">Güç (W)</th>
               <th>Fan</th>
               <th>Not</th>
               <th></th>
@@ -97,9 +98,9 @@ export default function ProfilesTab({ buildId }) {
             {profiles.map((p) => (
               <tr key={p.id}>
                 <td>{p.name}</td>
-                <td>{show(p.cpu_undervolt_mv)}</td>
-                <td>{show(p.gpu_undervolt_mv)}</td>
-                <td>{show(p.power_limit_w)}</td>
+                <td className="num">{show(p.cpu_undervolt_mv)}</td>
+                <td className="num">{show(p.gpu_undervolt_mv)}</td>
+                <td className="num">{show(p.power_limit_w)}</td>
                 <td>{show(p.fan_profile)}</td>
                 <td>{p.notes || '-'}</td>
                 <td className="row-actions">
@@ -114,6 +115,7 @@ export default function ProfilesTab({ buildId }) {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   )

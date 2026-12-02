@@ -256,6 +256,11 @@ button[type='submit']:disabled {
 .filters select {
   width: auto;
   padding: 8px 10px;
+  /* Çubuk <form> değilse (Testler) "form select" kuralı uygulanmaz; kutu aynı kalsın */
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
 }
 
 .filters input {
@@ -351,36 +356,6 @@ h4 {
   margin: 16px 0 8px;
 }
 
-.picker {
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  margin: 0 0 12px;
-  padding: 8px 12px;
-}
-
-.picker legend {
-  font-size: 0.85em;
-  font-weight: bold;
-  padding: 0 6px;
-}
-
-label.check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 0;
-}
-
-label.check input {
-  width: auto;
-  margin: 0;
-}
-
-.small-link {
-  margin-right: 6px;
-  font-size: 0.9em;
-}
-
 .btn.danger-btn {
   /* Çerçeveli kırmızı: dolu turuncu ana butondan ayrışır, kartlardaki "Sil" ile aynı dil */
   padding: 8px 17px;
@@ -455,43 +430,21 @@ label.check input {
   max-width: 260px;
 }
 
-tr.throttled-row {
+/* Throttle satırı: açık kırmızı zemin ve sol kenarda kırmızı şerit; hover'da da kırmızı kalır
+   (genel "tbody tr:hover" daha özgül olduğu için ayrı kural gerekir) */
+tbody tr.throttled-row {
   background: #fff5f5;
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+tbody tr.throttled-row:hover {
+  background: #fee2e2;
 }
 
 .badge.best {
   margin-left: 8px;
 }
 
-.bar {
-  height: 6px;
-  background: #e5e7eb;
-  border-radius: 3px;
-  margin-top: 4px;
-  width: 120px;
-}
-
-.bar-fill {
-  height: 100%;
-  background: #c2410c;
-  border-radius: 3px;
-}
-
-.summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.summary h3 {
-  margin: 0;
-  font-size: 2em;
-}
-
-.summary p {
-  margin: 4px 0 12px;
-  color: #6b7280;
-}
 
 .inline-label {
   display: flex;
@@ -542,6 +495,11 @@ button[type='submit'].danger {
   background: #dc2626;
 }
 
+/* Genel submit hover'ı (turuncu) daha özgül; tehlikeli butonda kırmızı kalsın */
+button[type='submit'].danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
 /* Ana sayfa */
 .home-hero {
   display: grid;
@@ -575,7 +533,7 @@ button[type='submit'].danger {
   display: inline-block;
   padding: 10px 20px;
   border: 1px solid #c2410c;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #c2410c;
   color: #fff;
   text-decoration: none;
@@ -928,11 +886,13 @@ form .sort-control {
   gap: 4px;
   padding: 16px 18px;
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .stat-card strong {
+  font-variant-numeric: tabular-nums;
   font-size: 2em;
   line-height: 1.1;
   color: #1f2937;
@@ -1042,6 +1002,7 @@ form .sort-control {
 }
 
 .rank-count {
+  font-variant-numeric: tabular-nums;
   text-align: right;
   font-weight: 600;
 }
@@ -1600,6 +1561,7 @@ form.card h3 {
 }
 
 .dash-tile strong {
+  font-variant-numeric: tabular-nums;
   font-size: 1.6rem;
   line-height: 1.2;
   color: #1f2937;
@@ -1662,6 +1624,7 @@ form.card h3 {
 }
 
 .dash-count {
+  font-variant-numeric: tabular-nums;
   text-align: right;
   color: #6b7280;
 }
@@ -1684,4 +1647,17 @@ form.card h3 {
   .dash-name {
     grid-column: 1 / -1;
   }
+}
+
+/* Geniş tablolar dar ekranda sayfayı değil kendi kutusunu yatay kaydırır */
+.table-wrap {
+  /* relative: hücrelerdeki gizli okuyucu metinleri (.sr-only, absolute) kutunun içinde kalsın,
+     yoksa kırpmadan kaçıp sayfayı yana taşırır */
+  position: relative;
+  overflow-x: auto;
+  border-radius: 10px;
+}
+
+.table-wrap table {
+  min-width: 640px;
 }

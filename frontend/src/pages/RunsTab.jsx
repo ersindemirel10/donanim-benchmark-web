@@ -260,6 +260,7 @@ export default function RunsTab({ buildId, limits = {} }) {
         </p>
       ) : (
         <>
+        <div className="table-wrap">
         <table>
           <thead>
             <tr>
@@ -308,6 +309,7 @@ export default function RunsTab({ buildId, limits = {} }) {
             ))}
           </tbody>
         </table>
+        </div>
         {hasLimits && (
           <p className="temp-legend">
             Sıcaklık noktası, parçanın maks. sıcaklığına göre:

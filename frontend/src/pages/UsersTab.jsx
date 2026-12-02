@@ -187,6 +187,7 @@ export default function UsersTab() {
         <p className="empty">{filtered ? 'Filtreye uyan kullanıcı yok.' : 'Henüz kullanıcı yok.'}</p>
       ) : (
         <>
+        <div className="table-wrap">
         <table>
           <thead>
             <tr>
@@ -194,9 +195,9 @@ export default function UsersTab() {
               <SortableTh label="E-posta" field="email" {...sortProps} />
               <SortableTh label="Kayıt" field="date_joined" {...sortProps} />
               <SortableTh label="Son giriş" field="last_login" {...sortProps} />
-              <th title="Sistem sayısı">Sistem</th>
-              <th title="Eklediği parça sayısı">Parça</th>
-              <th title="Eklediği yazılım sayısı">Yazılım</th>
+              <th className="num" title="Sistem sayısı">Sistem</th>
+              <th className="num" title="Eklediği parça sayısı">Parça</th>
+              <th className="num" title="Eklediği yazılım sayısı">Yazılım</th>
               <th></th>
             </tr>
           </thead>
@@ -214,9 +215,9 @@ export default function UsersTab() {
                   <td>{u.email || '-'}</td>
                   <td>{dateText(u.date_joined)}</td>
                   <td>{dateText(u.last_login)}</td>
-                  <td>{u.builds_count}</td>
-                  <td>{u.components_count}</td>
-                  <td>{u.software_count}</td>
+                  <td className="num">{u.builds_count}</td>
+                  <td className="num">{u.components_count}</td>
+                  <td className="num">{u.software_count}</td>
                   <td className="row-actions">
                     <button className="small" onClick={() => setEditing(u)}>Düzenle</button>
                     {/* Kendi hesabında pasifleştirme ve silme yok (sunucu da 409 verir) */}
@@ -234,6 +235,7 @@ export default function UsersTab() {
             })}
           </tbody>
         </table>
+        </div>
         <Pagination
           page={page}
           count={count}
