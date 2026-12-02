@@ -5,6 +5,8 @@ import Pagination from '../Pagination.jsx'
 import TypeBadge from '../TypeBadge.jsx'
 import { useListQuery } from '../useListQuery.js'
 import SortControl from '../SortControl.jsx'
+import ToolbarSearch from '../ToolbarSearch.jsx'
+import ResultCount from '../ResultCount.jsx'
 import { defaultSort } from '../sortOptions.js'
 import BuildForm from './BuildForm.jsx'
 
@@ -34,6 +36,7 @@ export default function Builds() {
 
   const [builds, setBuilds] = useState([])
   const [count, setCount] = useState(0)
+  const [loadedKey, setLoadedKey] = useState('') // sonuçların geldiği istek (adres + yenileme sayacı)
   const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -59,6 +62,7 @@ export default function Builds() {
         if (ignore) return
         setBuilds(data.results)
         setCount(data.count)
+        setLoadedKey(`${queryString}|${reloadKey}`)
         setOutOfRange(false)
         setError('')
       })
@@ -122,44 +126,55 @@ export default function Builds() {
 
       {formOpen && <BuildForm onSaved={handleSaved} onCancel={() => setFormOpen(false)} />}
 
-      <form className="filters" onSubmit={handleSearch}>
-        <select value={get('form_factor')} onChange={(e) => set({ form_factor: e.target.value })}>
-          <option value="">Tüm türler</option>
-          <option value="Laptop">Laptop</option>
-          <option value="Masaüstü">Masaüstü</option>
-        </select>
-        {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
-        <input
-          key={get('search')}
-          name="search"
-          defaultValue={get('search')}
-          placeholder="Ad veya açıklama ara..."
-        />
-        <button type="submit" className="btn">Ara</button>
-        {filtered && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => set({ form_factor: '', search: '' })}
+      <form className="toolbar" onSubmit={handleSearch}>
+        <div className="toolbar-row">
+          <ToolbarSearch value={get('search')} placeholder="Ad veya açıklama ara, Enter ile ara" />
+          <div className="toolbar-end">
+            <SortControl
+              ordering={SORT.current(ordering)}
+              options={SORT_OPTIONS}
+              onChange={(value) => set({ ordering: SORT.fromControl(value) })}
+            />
+            <select
+              aria-label="Sayfa başına kayıt"
+              value={pageSize}
+              onChange={(e) => set({ page_size: Number(e.target.value) === defaultPageSize ? '' : e.target.value })}
+            >
+              {[12, 24, 48, 96].map((n) => (
+                <option key={n} value={n}>{n} / sayfa</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="toolbar-row toolbar-filters">
+          <select
+            aria-label="Form faktörü"
+            className={get('form_factor') ? 'is-set' : ''}
+            value={get('form_factor')}
+            onChange={(e) => set({ form_factor: e.target.value })}
           >
-            Filtreyi temizle
-          </button>
-        )}
-        <SortControl
-          ordering={SORT.current(ordering)}
-          options={SORT_OPTIONS}
-          onChange={(value) => set({ ordering: SORT.fromControl(value) })}
-        />
-        <select
-          aria-label="Sayfa başına kayıt"
-          value={pageSize}
-          onChange={(e) => set({ page_size: Number(e.target.value) === defaultPageSize ? '' : e.target.value })}
-        >
-          {[12, 24, 48, 96].map((n) => (
-            <option key={n} value={n}>{n} / sayfa</option>
-          ))}
-        </select>
+            <option value="">Tüm türler</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Masaüstü">Masaüstü</option>
+          </select>
+          {filtered && (
+            <button
+              type="button"
+              className="toolbar-clear"
+              onClick={() => set({ form_factor: '', search: '' })}
+            >
+              Filtreyi temizle
+            </button>
+          )}
+        </div>
       </form>
+
+      <ResultCount
+        count={count}
+        noun="sistem"
+        filtered={filtered}
+        ready={!loading && !outOfRange && loadedKey === `${queryString}|${reloadKey}`}
+      />
 
       {loading ? (
         <p>Yükleniyor...</p>
