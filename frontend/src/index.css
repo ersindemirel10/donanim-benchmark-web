@@ -359,6 +359,10 @@ button.secondary:hover {
   margin: 16px 0;
 }
 
+/* Tarayıcılar form kontrollerine kendi yazı tipini verir; sayfanın yazı tipini alsınlar */
+button,
+input,
+select,
 textarea {
   font-family: inherit;
 }
@@ -1797,4 +1801,16 @@ form.card h3 {
 
 .toolbar .toolbar-check input {
   margin: 0;
+}
+
+/* Sayılar (skor, sıcaklık, sayaçlar): IBM Plex Mono */
+.stat-card strong,
+.rank-count,
+td.num,
+.part-stats dd,
+.compare-score,
+.dash-tile strong,
+.dash-count,
+.result-count strong {
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 }
