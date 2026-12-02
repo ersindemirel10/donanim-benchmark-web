@@ -3,6 +3,8 @@ import { api } from '../api.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import Pagination from '../Pagination.jsx'
 import SortableTh from '../SortableTh.jsx'
+import ToolbarSearch from '../ToolbarSearch.jsx'
+import ResultCount from '../ResultCount.jsx'
 import { useListQuery } from '../useListQuery.js'
 import UserForm from './UserForm.jsx'
 
@@ -18,6 +20,7 @@ export default function UsersTab() {
 
   const [list, setList] = useState([])
   const [count, setCount] = useState(0)
+  const [loadedKey, setLoadedKey] = useState('') // sonuçların geldiği istek (adres + yenileme sayacı)
   const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('') // işlem hatası (düzenle, sil...)
@@ -36,6 +39,7 @@ export default function UsersTab() {
         if (ignore) return
         setList(data.results)
         setCount(data.count)
+        setLoadedKey(`${queryString}|${reloadKey}`)
         setOutOfRange(false)
         setLoadError('')
       })
@@ -129,52 +133,61 @@ export default function UsersTab() {
         />
       )}
 
-      <form className="filters" onSubmit={handleSearch}>
-        <select
-          aria-label="Rol"
-          value={get('is_staff')}
-          onChange={(e) => set({ is_staff: e.target.value })}
-        >
-          <option value="">Tüm roller</option>
-          <option value="true">Yöneticiler</option>
-          <option value="false">Normal kullanıcılar</option>
-        </select>
-        <select
-          aria-label="Durum"
-          value={get('is_active')}
-          onChange={(e) => set({ is_active: e.target.value })}
-        >
-          <option value="">Tüm durumlar</option>
-          <option value="true">Aktif</option>
-          <option value="false">Pasif</option>
-        </select>
-        {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
-        <input
-          key={get('search')}
-          name="search"
-          defaultValue={get('search')}
-          placeholder="Kullanıcı adı veya e-posta ara..."
-        />
-        <button type="submit" className="btn">Ara</button>
-        {filtered && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => set({ search: '', is_staff: '', is_active: '' })}
+      <form className="toolbar" onSubmit={handleSearch}>
+        <div className="toolbar-row">
+          <ToolbarSearch value={get('search')} placeholder="Kullanıcı adı veya e-posta ara, Enter ile ara" />
+          <div className="toolbar-end">
+            {/* Sıralama tablo başlıklarına tıklanarak yapılır */}
+            <select
+              aria-label="Sayfa başına kayıt"
+              value={pageSize}
+              onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
+            >
+              {[5, 10, 20, 50, 100].map((n) => (
+                <option key={n} value={n}>{n} / sayfa</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="toolbar-row toolbar-filters">
+          <select
+            aria-label="Rol"
+            className={get('is_staff') ? 'is-set' : ''}
+            value={get('is_staff')}
+            onChange={(e) => set({ is_staff: e.target.value })}
           >
-            Filtreyi temizle
-          </button>
-        )}
-        <select
-          aria-label="Sayfa başına kayıt"
-          value={pageSize}
-          onChange={(e) => set({ page_size: e.target.value === '20' ? '' : e.target.value })}
-        >
-          {[5, 10, 20, 50, 100].map((n) => (
-            <option key={n} value={n}>{n} / sayfa</option>
-          ))}
-        </select>
+            <option value="">Tüm roller</option>
+            <option value="true">Yöneticiler</option>
+            <option value="false">Normal kullanıcılar</option>
+          </select>
+          <select
+            aria-label="Durum"
+            className={get('is_active') ? 'is-set' : ''}
+            value={get('is_active')}
+            onChange={(e) => set({ is_active: e.target.value })}
+          >
+            <option value="">Tüm durumlar</option>
+            <option value="true">Aktif</option>
+            <option value="false">Pasif</option>
+          </select>
+          {filtered && (
+            <button
+              type="button"
+              className="toolbar-clear"
+              onClick={() => set({ search: '', is_staff: '', is_active: '' })}
+            >
+              Filtreyi temizle
+            </button>
+          )}
+        </div>
       </form>
+
+      <ResultCount
+        count={count}
+        noun="kullanıcı"
+        filtered={filtered}
+        ready={!loading && !outOfRange && !loadError && loadedKey === `${queryString}|${reloadKey}`}
+      />
 
       {loading ? (
         <p>Yükleniyor...</p>
