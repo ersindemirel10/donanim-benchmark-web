@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import Pagination from '../Pagination.jsx'
 import SortableTh from '../SortableTh.jsx'
+import SortControl from '../SortControl.jsx'
+import { defaultSort } from '../sortOptions.js'
 import { useListQuery } from '../useListQuery.js'
 import { useScrollIntoView } from '../useScrollIntoView.js'
 import RunForm from './RunForm.jsx'
@@ -14,6 +16,15 @@ function tempLevel(temp, limit) {
   if (ratio >= 0.85) return { name: 'warm', text: 'sınıra yakın' }
   return { name: 'cool', text: 'rahat' }
 }
+
+// Sıralama: varsayılan en yeni önce. Tablo başlıklarıyla aynı alanlar.
+const SORT_OPTIONS = [
+  ['created_at', 'Tarih', true],
+  ['score', 'Skor', true],
+  ['max_cpu_temp_c', 'CPU sıcaklığı', true],
+  ['max_gpu_temp_c', 'GPU sıcaklığı', true],
+]
+const SORT = defaultSort('-created_at')
 
 export default function RunsTab({ buildId, limits = {} }) {
   // Filtre, sıralama ve sayfa adres çubuğunda tutulur; testler sunucudan sayfa sayfa gelir
@@ -218,6 +229,11 @@ export default function RunsTab({ buildId, limits = {} }) {
             Filtreyi temizle
           </button>
         )}
+        <SortControl
+          ordering={SORT.current(ordering)}
+          options={SORT_OPTIONS}
+          onChange={(value) => set({ ordering: SORT.fromControl(value) })}
+        />
         <select
           aria-label="Sayfa başına kayıt"
           value={pageSize}

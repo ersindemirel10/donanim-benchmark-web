@@ -4,9 +4,20 @@ import { api } from '../api.js'
 import Pagination from '../Pagination.jsx'
 import TypeBadge from '../TypeBadge.jsx'
 import { useListQuery } from '../useListQuery.js'
+import SortControl from '../SortControl.jsx'
+import { defaultSort } from '../sortOptions.js'
 import BuildForm from './BuildForm.jsx'
 
 const TYPE_ORDER = { CPU: 0, GPU: 1, RAM: 2 }
+
+// Sıralama: varsayılan en yeni önce (-id). "Eklenme sırası" yeniden eskiye başlar.
+const SORT_OPTIONS = [
+  ['id', 'Eklenme sırası', true],
+  ['name', 'Ad', false],
+  ['form_factor', 'Form faktörü', false],
+  ['runs_count', 'Test sayısı', true],
+]
+const SORT = defaultSort('-id')
 const dateText = (iso) => new Date(iso).toLocaleDateString('tr-TR')
 
 // Kart üzerinde parçalar CPU, GPU, RAM sırasıyla gösterilir
@@ -134,16 +145,11 @@ export default function Builds() {
             Filtreyi temizle
           </button>
         )}
-        <select
-          aria-label="Sıralama"
-          value={ordering}
-          onChange={(e) => set({ ordering: e.target.value })}
-        >
-          <option value="">En yeni önce</option>
-          <option value="created_at">En eski önce</option>
-          <option value="name">Ad (A-Z)</option>
-          <option value="-name">Ad (Z-A)</option>
-        </select>
+        <SortControl
+          ordering={SORT.current(ordering)}
+          options={SORT_OPTIONS}
+          onChange={(value) => set({ ordering: SORT.fromControl(value) })}
+        />
         <select
           aria-label="Sayfa başına kayıt"
           value={pageSize}

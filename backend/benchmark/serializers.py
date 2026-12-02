@@ -99,8 +99,8 @@ class BuildSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'owner', 'created_at']  # owner giriş yapan kullanıcıdan alınır
 
     def get_runs_count(self, obj) -> int:
-        if hasattr(obj, 'runs_total'):
-            return obj.runs_total
+        if hasattr(obj, 'runs_count'):
+            return obj.runs_count
         return obj.runs.count()
 
     def get_last_run_at(self, obj) -> str | None:

@@ -281,7 +281,7 @@ class ComponentDetailView(generics.RetrieveUpdateDestroyAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-BUILD_ORDER_FIELDS = ['id', 'name', 'form_factor', 'created_at']
+BUILD_ORDER_FIELDS = ['id', 'name', 'form_factor', 'created_at', 'runs_count']
 
 
 @extend_schema(tags=['Builds'])
@@ -311,7 +311,7 @@ class BuildListCreateView(generics.ListCreateAPIView):
         qs = (
             SystemBuild.objects.filter(owner=self.request.user)
             .prefetch_related('components')
-            .annotate(runs_total=Count('runs', distinct=True), last_run=Max('runs__created_at'))
+            .annotate(runs_count=Count('runs', distinct=True), last_run=Max('runs__created_at'))
         )
         qs = filtering.choice(qs, self.request, 'form_factor', SystemBuild.FormFactor.values)
         qs = filtering.search(qs, self.request, ['name', 'description'])
