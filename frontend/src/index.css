@@ -1322,8 +1322,8 @@ td.num {
 
 .badge.ff {
   flex-shrink: 0;
-  background: #ede9fe;
-  color: #5b21b6;
+  background: #f3f4f6;
+  color: #4b5563;
 }
 
 .build-parts {
@@ -1378,6 +1378,8 @@ h2 .badge.ff {
   vertical-align: middle;
   margin-left: 6px;
   font-size: 0.5em;
+  /* Başlık gri zeminde durur; etiket hap olarak seçilsin */
+  background: #e5e7eb;
 }
 
 .build-description {
