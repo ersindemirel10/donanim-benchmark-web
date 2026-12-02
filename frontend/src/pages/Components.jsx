@@ -312,7 +312,7 @@ export default function Components() {
                   </div>
                 )}
                 {/* Düzenle/Sil parçayı ekleyen kullanıcıya ve yöneticiye görünür */}
-                {canEdit && (
+                {canEdit ? (
                   <div className="component-card-actions">
                     <button className="small" onClick={() => openForm(c)}>
                       Düzenle
@@ -321,6 +321,15 @@ export default function Components() {
                       Sil
                     </button>
                   </div>
+                ) : (
+                  user && (
+                    // Görünmez yer tutucu: düzenleyemediğin kartlar da aynı boyda kalsın,
+                    // yoksa sayfadan sayfaya liste boyu değişir ve sayfa düğmeleri kayar
+                    <div className="component-card-actions is-placeholder" aria-hidden="true">
+                      <button className="small" tabIndex={-1}>Düzenle</button>
+                      <button className="small danger" tabIndex={-1}>Sil</button>
+                    </div>
+                  )
                 )}
               </article>
             )

@@ -1276,6 +1276,10 @@ td.num {
   margin-top: auto;
 }
 
+.component-card-actions.is-placeholder {
+  visibility: hidden;
+}
+
 /* Sistemlerim: kart ızgarası */
 .build-grid {
   display: grid;
