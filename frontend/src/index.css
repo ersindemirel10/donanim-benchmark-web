@@ -1672,3 +1672,109 @@ form.card h3 {
 .table-wrap table {
   min-width: 640px;
 }
+
+/* Parçalar: araç çubuğu. Arama ve sıralama üstte, tür ve özellik filtreleri altta, tek yüzeyde. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 8px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar-filters {
+  padding-top: 10px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.toolbar-search {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+  color: #9ca3af;
+}
+
+.toolbar-search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.toolbar .toolbar-search input {
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px 0 36px;
+  color: #1f2937;
+}
+
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.toolbar .sort-control {
+  margin-top: 0;
+}
+
+.toolbar select {
+  width: auto;
+  height: 38px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 1em;
+}
+
+/* Değer seçilmiş filtre belli olsun */
+.toolbar select.is-set {
+  border-color: #c2410c;
+  background: #fff7ed;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.toolbar .toolbar-clear {
+  margin-left: auto;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  color: #c2410c;
+  font-size: 0.95em;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.toolbar .toolbar-clear:hover {
+  color: #9a3412;
+}
+
+.result-count {
+  margin: 0 0 12px;
+  color: #6b7280;
+}
+
+.result-count strong {
+  color: #1f2937;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arama Enter ile çalışır; tarayıcının "x" düğmesi aramayı kaldırmadığı için gizlenir */
+.toolbar-search input::-webkit-search-cancel-button {
+  display: none;
+}

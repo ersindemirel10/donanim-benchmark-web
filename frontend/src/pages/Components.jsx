@@ -81,6 +81,7 @@ export default function Components() {
 
   const [components, setComponents] = useState([])
   const [count, setCount] = useState(0)
+  const [loadedKey, setLoadedKey] = useState('') // sonuçların geldiği istek (adres + yenileme sayacı)
   const [outOfRange, setOutOfRange] = useState(false) // istenen sayfa artık yok (404)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -109,6 +110,7 @@ export default function Components() {
         if (ignore) return
         setComponents(data.results)
         setCount(data.count)
+        setLoadedKey(`${queryString}|${reloadKey}`)
         setOutOfRange(false)
         setError('')
       })
@@ -179,78 +181,99 @@ export default function Components() {
         />
       )}
 
-      <form className="filters" onSubmit={handleSearch}>
-        <select
-          aria-label="Tür"
-          value={get('type')}
-          onChange={(e) => {
-            const type = e.target.value
-            // Seçili sıralama yeni türde yoksa varsayılana dön
-            // Yeni türde olmayan ek filtreler de temizlenir
-            set({
-              type,
-              ordering: hasSortField(sortOptionsFor(type), ordering) ? ordering : '',
-              ...filterChangesForType(type, get),
-            })
-          }}
-        >
-          <option value="">Tüm türler</option>
-          <option value="CPU">CPU</option>
-          <option value="GPU">GPU</option>
-          <option value="RAM">RAM</option>
-        </select>
-        {filtersFor(get('type')).map(([param, label, options]) => (
+      <form className="toolbar" onSubmit={handleSearch}>
+        <div className="toolbar-row">
+          <div className="toolbar-search">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M13 13l4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur.
+                Enter ile aranır, her tuşta istek atılmaz. */}
+            <input
+              key={get('search')}
+              name="search"
+              type="search"
+              aria-label="Ara"
+              defaultValue={get('search')}
+              placeholder="Marka veya model ara, Enter ile ara"
+            />
+          </div>
+          <div className="toolbar-end">
+            <SortControl
+              ordering={ordering}
+              options={sortOptionsFor(get('type'))}
+              onChange={(value) => set({ ordering: value })}
+            />
+            <select
+              aria-label="Sayfa başına kayıt"
+              value={pageSize}
+              onChange={(e) => set({ page_size: Number(e.target.value) === defaultPageSize ? '' : e.target.value })}
+            >
+              {[12, 24, 48, 96].map((n) => (
+                <option key={n} value={n}>{n} / sayfa</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="toolbar-row toolbar-filters">
           <select
-            key={param}
-            aria-label={label}
-            value={get(param)}
-            onChange={(e) => set({ [param]: e.target.value })}
-          >
-            <option value="">{label}</option>
-            {options.map(([value, text]) => (
-              <option key={value} value={value}>{text}</option>
-            ))}
-          </select>
-        ))}
-        {/* key: adres değişince (geri tuşu, filtre temizleme) kutu yeni değerle kurulur */}
-        <input
-          key={get('search')}
-          name="search"
-          defaultValue={get('search')}
-          placeholder="Marka veya model ara..."
-        />
-        <button type="submit" className="btn">Ara</button>
-        {filtered && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={() =>
+            aria-label="Tür"
+            className={get('type') ? 'is-set' : ''}
+            value={get('type')}
+            onChange={(e) => {
+              const type = e.target.value
+              // Seçili sıralama yeni türde yoksa varsayılana dön; yeni türde olmayan ek filtreler de temizlenir
               set({
-                type: '',
-                search: '',
-                ordering: hasSortField(sortOptionsFor(''), ordering) ? ordering : '',
-                ...clearedFilters(),
+                type,
+                ordering: hasSortField(sortOptionsFor(type), ordering) ? ordering : '',
+                ...filterChangesForType(type, get),
               })
-            }
+            }}
           >
-            Filtreyi temizle
-          </button>
-        )}
-        <SortControl
-          ordering={ordering}
-          options={sortOptionsFor(get('type'))}
-          onChange={(value) => set({ ordering: value })}
-        />
-        <select
-          aria-label="Sayfa başına kayıt"
-          value={pageSize}
-          onChange={(e) => set({ page_size: Number(e.target.value) === defaultPageSize ? '' : e.target.value })}
-        >
-          {[12, 24, 48, 96].map((n) => (
-            <option key={n} value={n}>{n} / sayfa</option>
+            <option value="">Tüm türler</option>
+            <option value="CPU">CPU</option>
+            <option value="GPU">GPU</option>
+            <option value="RAM">RAM</option>
+          </select>
+          {filtersFor(get('type')).map(([param, label, options]) => (
+            <select
+              key={param}
+              aria-label={label}
+              className={get(param) ? 'is-set' : ''}
+              value={get(param)}
+              onChange={(e) => set({ [param]: e.target.value })}
+            >
+              <option value="">{label}</option>
+              {options.map(([value, text]) => (
+                <option key={value} value={value}>{text}</option>
+              ))}
+            </select>
           ))}
-        </select>
+          {filtered && (
+            <button
+              type="button"
+              className="toolbar-clear"
+              onClick={() =>
+                set({
+                  type: '',
+                  search: '',
+                  ordering: hasSortField(sortOptionsFor(''), ordering) ? ordering : '',
+                  ...clearedFilters(),
+                })
+              }
+            >
+              Filtreyi temizle
+            </button>
+          )}
+        </div>
       </form>
+
+      {!loading && !outOfRange && loadedKey === `${queryString}|${reloadKey}` && (
+        <p className="result-count">
+          <strong>{count}</strong> parça{filtered ? ' bulundu' : ''}
+        </p>
+      )}
 
       {loading ? (
         <p>Yükleniyor...</p>
