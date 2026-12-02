@@ -1811,6 +1811,7 @@ td.num,
 .compare-score,
 .dash-tile strong,
 .dash-count,
-.result-count strong {
+.result-count strong,
+.home-stats strong {
   font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 }
