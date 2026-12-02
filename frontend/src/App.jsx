@@ -46,27 +46,29 @@ export default function App() {
   return (
     <>
       <nav className="navbar">
-        <Link to="/" className="brand">
-          <Logo />
-          Donanım Benchmark
-        </Link>
-        <NavLink to="/" end>Ana Sayfa</NavLink>
-        <NavLink to="/components">Parçalar</NavLink>
-        <NavLink to="/software">Yazılımlar</NavLink>
-        {user && <NavLink to="/builds">Sistemlerim</NavLink>}
-        {user?.is_staff && <NavLink to="/admin">Yönetim</NavLink>}
-        <span className="spacer" />
-        {user ? (
-          <>
-            <NavLink to="/account" className="username">{user.username}</NavLink>
-            <button className="link-button" onClick={handleLogout}>Çıkış</button>
-          </>
-        ) : (
-          <>
-            <NavLink to="/login">Giriş</NavLink>
-            <NavLink to="/register">Kayıt</NavLink>
-          </>
-        )}
+        <div className="navbar-inner">
+          <Link to="/" className="brand">
+            <Logo />
+            Donanım Benchmark
+          </Link>
+          <NavLink to="/" end>Ana Sayfa</NavLink>
+          <NavLink to="/components">Parçalar</NavLink>
+          <NavLink to="/software">Yazılımlar</NavLink>
+          {user && <NavLink to="/builds">Sistemlerim</NavLink>}
+          {user?.is_staff && <NavLink to="/admin">Yönetim</NavLink>}
+          <span className="spacer" />
+          {user ? (
+            <>
+              <NavLink to="/account" className="username">{user.username}</NavLink>
+              <button className="nav-logout" onClick={handleLogout}>Çıkış</button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login">Giriş</NavLink>
+              <NavLink to="/register">Kayıt</NavLink>
+            </>
+          )}
+        </div>
       </nav>
 
       <main className="container">
